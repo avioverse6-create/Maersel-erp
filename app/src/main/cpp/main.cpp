@@ -4,6 +4,9 @@
 #include <android/imagedecoder.h>
 #include <android/bitmap.h>
 #include <cstring>
+#include <string>
+#include <utility>
+#include <cstdint>
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 #include <cmath>
