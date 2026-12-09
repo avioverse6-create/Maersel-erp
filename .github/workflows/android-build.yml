@@ -46,6 +46,24 @@ jobs:
           echo "Imported ped.ifp ($(stat -c%s app/src/main/assets/animations/ped.ifp) bytes)"
           echo "Imported anim.img ($(stat -c%s app/src/main/assets/animations/anim.img) bytes)"
           find app/src/main/assets/ui/buttons -type f | head -40
+      - name: Validate supplied RenderWare player and animation data
+        run: |
+          python3 -m pip install --disable-pip-version-check rwfury
+          python3 - <<'PY'
+          from rwfury import Dff, Ifp
+          dff = Dff.from_file("app/src/main/assets/models/player/wmydrug.dff")
+          ifp = Ifp.from_file("app/src/main/assets/animations/ped.ifp")
+          skinned = [g for g in dff.geometries if getattr(g, "skin", None)]
+          bones = sum(len(f.hanim.bones) for f in dff.frames if getattr(f, "hanim", None))
+          names = ifp.get_animation_names()
+          print(f"DFF: {len(dff.geometries)} geometries, {len(dff.frames)} frames, {len(skinned)} skinned geometries, {bones} HAnim bones")
+          print(f"IFP: {len(names)} animation clips")
+          print("Animation clips:", ", ".join(names))
+          if not skinned or bones == 0:
+              raise SystemExit("The supplied player DFF has no usable skin/HAnim skeleton")
+          if not names:
+              raise SystemExit("The supplied ped.ifp contains no animation clips")
+          PY
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: gradle assembleDebug
