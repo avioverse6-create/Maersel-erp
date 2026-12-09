@@ -127,10 +127,33 @@ static void renderScene(){
  // Debug avatar remains until the supplied DFF skin and IFP animation pipeline is connected.
  ball(vp,playerX,1.65f,playerZ,.34f,.48f,.25f,.18f,.28f,.62f);ball(vp,playerX,2.35f,playerZ,.23f,.25f,.23f,.72f,.55f,.39f);box(vp,playerX-.18f,.72f,playerZ,.13f,.48f,.14f,.12f,.13f,.16f);box(vp,playerX+.18f,.72f,playerZ,.13f,.48f,.14f,.12f,.13f,.16f);
  glDisable(GL_DEPTH_TEST);float o[16];identity(o);
- ball(o,.79f,.72f,0,.145f,.145f,.01f,.025f,.035f,.035f);ball(o,.79f,.72f,.02f,.128f,.128f,.01f,.18f,.23f,.18f);box(o,.79f,.72f,.04f,.002f,.105f,.002f,.72f,.70f,.55f);ball(o,.82f,.69f,.05f,.012f,.012f,.01f,.95f,.25f,.12f);
- box(o,-.72f,.88f,.01f,.18f,.018f,.004f,.18f,.18f,.18f);box(o,-.72f,.88f,.02f,.15f,.009f,.004f,.82f,.16f,.12f);box(o,-.72f,.82f,.01f,.18f,.012f,.004f,.18f,.18f,.18f);box(o,-.72f,.82f,.02f,.11f,.006f,.004f,.18f,.48f,.82f);
- ball(o,-.78f,-.68f,0,.19f,.19f,.01f,.025f,.030f,.035f);ball(o,-.78f+joyX*.10f,-.68f+joyY*.10f,.02f,.078f,.078f,.012f,.52f,.54f,.55f);
- hudButton(o,.83f,-.48f,.075f,.76f,.18f,.13f,0);hudButton(o,.91f,-.25f,.070f,.85f,.70f,.20f,1);hudButton(o,.69f,-.72f,.066f,.20f,.68f,.35f,2);hudButton(o,.68f,-.48f,.058f,.25f,.48f,.76f,3);
+ // SAMP-style circular radar: dark bezel, muted ground, road grid and player marker.
+ ball(o,.79f,.72f,0,.151f,.151f,.012f,.018f,.022f,.024f);
+ ball(o,.79f,.72f,.018f,.137f,.137f,.012f,.24f,.30f,.24f);
+ box(o,.79f,.72f,.034f,.205f,.009f,.004f,.55f,.54f,.45f);
+ box(o,.79f,.72f,.035f,.009f,.205f,.004f,.55f,.54f,.45f);
+ box(o,.755f,.755f,.036f,.009f,.105f,.004f,.40f,.42f,.34f);
+ box(o,.825f,.685f,.036f,.009f,.105f,.004f,.40f,.42f,.34f);
+ box(o,.79f,.72f,.037f,.105f,.007f,.004f,.70f,.67f,.55f);
+ ball(o,.79f,.72f,.052f,.012f,.012f,.009f,.95f,.28f,.12f);
+ // Health and armour bars with dark outlines.
+ box(o,-.73f,.895f,.01f,.205f,.022f,.004f,.025f,.028f,.030f);
+ box(o,-.73f,.895f,.02f,.185f,.010f,.004f,.82f,.16f,.12f);
+ box(o,-.73f,.850f,.01f,.205f,.022f,.004f,.025f,.028f,.030f);
+ box(o,-.73f,.850f,.02f,.145f,.010f,.004f,.20f,.48f,.84f);
+ // Money/status plate.
+ box(o,.72f,.925f,.01f,.24f,.035f,.004f,.025f,.028f,.030f);
+ box(o,.72f,.925f,.02f,.22f,.026f,.004f,.10f,.12f,.10f);
+ box(o,.665f,.925f,.03f,.025f,.014f,.004f,.78f,.72f,.25f);
+ box(o,.705f,.925f,.03f,.035f,.014f,.004f,.78f,.72f,.25f);
+ box(o,.755f,.925f,.03f,.035f,.014f,.004f,.78f,.72f,.25f);
+ // Left movement joystick and right-side mobile actions.
+ ball(o,-.78f,-.68f,0,.19f,.19f,.01f,.025f,.030f,.035f);
+ ball(o,-.78f+joyX*.10f,-.68f+joyY*.10f,.02f,.078f,.078f,.012f,.52f,.54f,.55f);
+ hudButton(o,.84f,-.48f,.080f,.76f,.18f,.13f,0);
+ hudButton(o,.92f,-.25f,.073f,.85f,.70f,.20f,1);
+ hudButton(o,.70f,-.72f,.068f,.20f,.68f,.35f,2);
+ hudButton(o,.69f,-.48f,.060f,.25f,.48f,.76f,3);
 }
 static void shutdown(){if(display!=EGL_NO_DISPLAY){eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);if(context!=EGL_NO_CONTEXT)eglDestroyContext(display,context);if(surface!=EGL_NO_SURFACE)eglDestroySurface(display,surface);eglTerminate(display);}display=EGL_NO_DISPLAY;surface=EGL_NO_SURFACE;context=EGL_NO_CONTEXT;}
 static bool initEGL(ANativeWindow*w){display=eglGetDisplay(EGL_DEFAULT_DISPLAY);if(display==EGL_NO_DISPLAY||!eglInitialize(display,0,0))return false;const EGLint cfg[]={EGL_RENDERABLE_TYPE,EGL_OPENGL_ES2_BIT,EGL_SURFACE_TYPE,EGL_WINDOW_BIT,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_DEPTH_SIZE,16,EGL_NONE};EGLConfig c;EGLint n;if(!eglChooseConfig(display,cfg,&c,1,&n)||n==0)return false;const EGLint ca[]={EGL_CONTEXT_CLIENT_VERSION,2,EGL_NONE};context=eglCreateContext(display,c,EGL_NO_CONTEXT,ca);surface=eglCreateWindowSurface(display,c,w,nullptr);if(context==EGL_NO_CONTEXT||surface==EGL_NO_SURFACE)return false;eglMakeCurrent(display,surface,surface,context);eglQuerySurface(display,surface,EGL_WIDTH,&screenW);eglQuerySurface(display,surface,EGL_HEIGHT,&screenH);return initGL();}
