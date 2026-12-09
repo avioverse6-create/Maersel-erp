@@ -14,10 +14,11 @@ import requests
 BASE = "https://solsroleplay.com"
 OUT = Path("app/src/main/assets/textures/sols")
 TXDS = [
+    # Station facade, interior furniture, landscaping and surrounding plaza.
+    "capitol_lawn", "cj_tables",
     "airport1_sfse", "airport2", "airport3_las", "airportgnd_sfse",
     "airportpillar", "airportdetail", "airportrminl_sfse",
-    "airportwelcome_sfse", "baggage", "benches", "benches_cj",
-    "bdupsfurn", "bdupslight", "bistro_plants", "ab_veg",
+    "airportwelcome_sfse", "baggage", "bistro_plants", "ab_veg",
     "beach_las", "beach_las2", "airoads_las", "break_road",
     "break_street1", "break_street2", "all_walls",
 ]
