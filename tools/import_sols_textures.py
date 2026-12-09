@@ -10,6 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, unquote
 import requests
+from PIL import Image
 
 BASE = "https://solsroleplay.com"
 OUT = Path("app/src/main/assets/textures/sols")
