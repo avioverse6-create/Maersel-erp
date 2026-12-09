@@ -13,6 +13,18 @@ def safe_name(s):
     s=re.sub(r"[^a-zA-Z0-9_.-]+","_",s or "unnamed").strip("._")
     return (s or "unnamed")[:80]
 
+def convert_point(x,y,z):
+    # GTA San Andreas uses Z-up; the Android scene uses Y-up.
+    return (x,z,-y)
+
+def mat_mul(a,b):
+    return [sum(a[r*4+k]*b[k*4+c] for k in range(4)) for r in range(4) for c in range(4)]
+
+def convert_matrix(m):
+    c=[1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1]
+    ci=[1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1]
+    return mat_mul(mat_mul(c,m),ci)
+
 def png_write(path,w,h,rgba):
     # PNG scanlines use filter 0; RGBA8.
     raw=b"".join(b"\0"+rgba[y*w*4:(y+1)*w*4] for y in range(h))
