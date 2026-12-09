@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Install importer dependency
         run: python -m pip install requests
+      - name: Validate importer syntax
+        run: python -m py_compile tools/import_sols_textures.py
       - name: Download texture images from selected SOLS TXD pages
         run: python tools/import_sols_textures.py
       - name: Commit imported texture images
