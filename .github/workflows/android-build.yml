@@ -33,7 +33,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y p7zip-full unzip
           mkdir -p app/src/main/assets/animations app/src/main/assets/ui/buttons
-          curl -fL --retry 3 "https://raw.githubusercontent.com/avioverse6-create/Maersel-Assets/main/1354753017%20_anim%20(2).rar" -o "$RUNNER_TEMP/player-animations.rar"
+          curl -fL --retry 3 "https://raw.githubusercontent.com/avioverse6-create/Maersel-Assets/main/1354753017_anim%20(2).rar" -o "$RUNNER_TEMP/player-animations.rar"
           7z x -y "$RUNNER_TEMP/player-animations.rar" -o"$RUNNER_TEMP/player-animations"
           PED_IFP="$(find "$RUNNER_TEMP/player-animations" -type f -iname ped.ifp -print -quit)"
           ANIM_IMG="$(find "$RUNNER_TEMP/player-animations" -type f -iname anim.img -print -quit)"
