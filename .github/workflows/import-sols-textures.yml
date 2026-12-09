@@ -8,6 +8,10 @@ on:
       - ".github/workflows/import-sols-textures.yml"
   workflow_dispatch:
 
+concurrency:
+  group: sols-texture-import
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
