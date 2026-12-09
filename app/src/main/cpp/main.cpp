@@ -71,7 +71,9 @@ static bool initTextureRenderer(){
  texWall=loadAssetTexture("textures/sols/airport1_sfse_08_e4b217923b.webp");
  texGlass=loadAssetTexture("textures/sols/airport1_sfse_04_62f1334444.webp");
  texGround=loadAssetTexture("textures/sols/airportgnd_sfse_15_c7eb0321a2.webp");
- texGrass=loadAssetTexture("textures/sols/airportgnd_sfse_08_fc388392ed.webp");\n texHedge=loadAssetTexture("textures/sols/airportdetail_10_9c0ef81301.webp");\n texFlower=loadAssetTexture("textures/sols/bistro_plants_01_3eb6f13729.webp");
+ texGrass=loadAssetTexture("textures/sols/airportgnd_sfse_08_fc388392ed.webp");
+ texHedge=loadAssetTexture("textures/sols/airportdetail_10_9c0ef81301.webp");
+ texFlower=loadAssetTexture("textures/sols/bistro_plants_01_3eb6f13729.webp");
  LOGE("SOLS textures loaded wall=%u glass=%u ground=%u grass=%u",texWall,texGlass,texGround,texGrass);
  return true;
 }
