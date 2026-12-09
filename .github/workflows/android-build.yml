@@ -28,6 +28,24 @@ jobs:
           curl -fL --retry 3 "https://files.prineside.com/gtasa_samp_game_texture/png/des_se4.des_dirt1.png" -o app/src/main/assets/textures/gta_sa/des_dirt1.png
           curl -fL --retry 3 "https://files.prineside.com/gtasa_samp_game_texture/png/des_se4.rocktbrn128.png" -o app/src/main/assets/textures/gta_sa/rocktbrn128.png
           curl -fL --retry 3 "https://files.prineside.com/gtasa_samp_game_texture/png/des_se4.desertstones256.png" -o app/src/main/assets/textures/gta_sa/desertstones256.png
+      - name: Import supplied animation and mobile-control archives
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full unzip
+          mkdir -p app/src/main/assets/animations app/src/main/assets/ui/buttons
+          curl -fL --retry 3 "https://raw.githubusercontent.com/avioverse6-create/Maersel-Assets/main/1354753017%20_anim%20(2).rar" -o "$RUNNER_TEMP/player-animations.rar"
+          7z x -y "$RUNNER_TEMP/player-animations.rar" -o"$RUNNER_TEMP/player-animations"
+          PED_IFP="$(find "$RUNNER_TEMP/player-animations" -type f -iname ped.ifp -print -quit)"
+          ANIM_IMG="$(find "$RUNNER_TEMP/player-animations" -type f -iname anim.img -print -quit)"
+          test -n "$PED_IFP" && test -s "$PED_IFP"
+          test -n "$ANIM_IMG" && test -s "$ANIM_IMG"
+          cp "$PED_IFP" app/src/main/assets/animations/ped.ifp
+          cp "$ANIM_IMG" app/src/main/assets/animations/anim.img
+          unzip -t app/src/main/assets/ui/buttons.zip
+          unzip -q app/src/main/assets/ui/buttons.zip -d app/src/main/assets/ui/buttons
+          echo "Imported ped.ifp ($(stat -c%s app/src/main/assets/animations/ped.ifp) bytes)"
+          echo "Imported anim.img ($(stat -c%s app/src/main/assets/animations/anim.img) bytes)"
+          find app/src/main/assets/ui/buttons -type f | head -40
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: gradle assembleDebug
