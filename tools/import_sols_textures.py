@@ -10,7 +10,6 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, unquote
 import requests
-from PIL import Image
 
 BASE = "https://solsroleplay.com"
 OUT = Path("app/src/main/assets/textures/sols")
@@ -91,19 +90,14 @@ def main():
                     if len(image.content) > MAX_BYTES or not image.content:
                         continue
                     digest = hashlib.sha256(image.content).hexdigest()
-                    # Convert SOLS WebP to PNG for the native Android C++ decoder.
-                    rgba = Image.open(io.BytesIO(image.content)).convert("RGBA")
-                    encoded = io.BytesIO()
-                    rgba.save(encoded, format="PNG", optimize=True)
-                    png_bytes = encoded.getvalue()
-                    name = f"{txd}_{index:02d}_{digest[:10]}.png"
+                    ext = Path(urlparse(url).path).suffix.lower() or ".webp"
+                    name = f"{txd}_{index:02d}_{digest[:10]}{ext}"
                     target = OUT / name
-                    target.write_bytes(png_bytes)
+                    target.write_bytes(image.content)
                     records.append({
                         "file": name, "txd": txd, "source_url": url,
                         "source_page": page, "sha256": digest,
-                        "bytes": len(png_bytes), "source_bytes": len(image.content),
-                        "format": "image/png", "source_format": image.headers.get("Content-Type", "")
+                        "bytes": len(image.content), "format": image.headers.get("Content-Type", "")
                     })
                     saved += 1
                 except Exception as exc:
