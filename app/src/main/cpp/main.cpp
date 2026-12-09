@@ -268,9 +268,11 @@ static void updatePlayerSkin(){
 static void drawPlayer(const float*vp){
  if(playerMeshes.empty())return;
  // Hotfix: keep the original DFF bind-pose vertices until bone mapping is corrected.
- float t[16],r[16],tmp[16];translate(t,playerX,0.0f,playerZ);identity(r);
+ float t[16],r[16],axisFix[16],rot[16],tmp[16];translate(t,playerX,0.0f,playerZ);identity(r);identity(axisFix);
  r[0]=cosf(avatarYaw);r[2]=sinf(avatarYaw);r[8]=-sinf(avatarYaw);r[10]=cosf(avatarYaw);
- mul(t,r,tmp);
+ // The supplied DFF body axis is horizontal in the exported bind pose; rotate its local +Z axis onto world +Y.
+ axisFix[5]=0.0f;axisFix[6]=-1.0f;axisFix[9]=1.0f;axisFix[10]=0.0f;
+ mul(r,axisFix,rot);mul(t,rot,tmp);
  glUseProgram(textureProgram);
  glBindBuffer(GL_ARRAY_BUFFER,0);
  glEnableVertexAttribArray(taPos);glEnableVertexAttribArray(taUv);
