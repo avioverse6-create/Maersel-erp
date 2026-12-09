@@ -68,10 +68,10 @@ static bool initTextureRenderer(){
  taPos=glGetAttribLocation(textureProgram,"aPos");taUv=glGetAttribLocation(textureProgram,"aUv");
  tuMvp=glGetUniformLocation(textureProgram,"uMvp");tuSampler=glGetUniformLocation(textureProgram,"uTexture");
  // Exact SOLS/Prineside catalogue images: terminal wall, airport glass, concrete and grass.
- texWall=loadAssetTexture("textures/sols/airport1_sfse_08_e4b217923b.png");
- texGlass=loadAssetTexture("textures/sols/airport1_sfse_04_62f1334444.png");
- texGround=loadAssetTexture("textures/sols/airportgnd_sfse_15_c7eb0321a2.png");
- texGrass=loadAssetTexture("textures/sols/airportgnd_sfse_08_fc388392ed.png");
+ texWall=loadAssetTexture("textures/sols/airport1_sfse_08_e4b217923b.webp");
+ texGlass=loadAssetTexture("textures/sols/airport1_sfse_04_62f1334444.webp");
+ texGround=loadAssetTexture("textures/sols/airportgnd_sfse_15_c7eb0321a2.webp");
+ texGrass=loadAssetTexture("textures/sols/airportgnd_sfse_08_fc388392ed.webp");
  LOGE("SOLS textures loaded wall=%u glass=%u ground=%u grass=%u",texWall,texGlass,texGround,texGrass);
  return true;
 }
