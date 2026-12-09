@@ -123,8 +123,19 @@ with open(OUT,"wb") as f:
         f.write(struct.pack(f"<{vc*3}f",*positions))
         f.write(struct.pack(f"<{vc*2}f",*uv))
         f.write(struct.pack(f"<{ic}H",*m.indices))
-        if any(x<0 or x>255 for x in m.bone_indices): raise SystemExit("Bone index outside uint8 range")
-        f.write(struct.pack(f"<{vc*4}B",*m.bone_indices))
+        # SkinPLG stores per-vertex indices into its compact used_bone_indices
+        # table. Resolve those entries to the actual HAnim/SkinPLG bone palette.
+        remapped_bone_indices=[]
+        used_palette=skin.used_bone_indices
+        for palette_slot in m.bone_indices:
+            if palette_slot < 0 or palette_slot >= len(used_palette):
+                raise SystemExit(f"Mesh {m.name!r} references invalid SkinPLG palette slot {palette_slot} (table has {len(used_palette)} entries)")
+            actual_bone=used_palette[palette_slot]
+            if actual_bone >= skin.num_bones:
+                raise SystemExit(f"Mesh {m.name!r} resolves to invalid bone index {actual_bone}")
+            remapped_bone_indices.append(actual_bone)
+        if any(x<0 or x>255 for x in remapped_bone_indices): raise SystemExit("Bone index outside uint8 range")
+        f.write(struct.pack(f"<{vc*4}B",*remapped_bone_indices))
         f.write(struct.pack(f"<{vc*4}f",*m.bone_weights))
 print(f"Player mesh: {len(meshes)} parts, {sum(len(m.positions)//3 for m in meshes)} vertices, {len(hanim)} bones, {len(texture_map)} textures")
 
