@@ -65,30 +65,41 @@ hanim=dff.get_hanim_bones()
 if not hanim: raise SystemExit("DFF HAnim hierarchy is missing")
 hanim=sorted(hanim,key=lambda b:b.node_index)
 if len(hanim)!=skin.num_bones: raise SystemExit(f"HAnim has {len(hanim)} bones but SkinPLG has {skin.num_bones}")
-node_to_bone={b.node_id:i for i,b in enumerate(hanim)}
+# SkinPLG vertex indices and inverse-bind matrices address bones by HAnim node_index,
+# not by the incidental order in the Python list. Build every array in that exact index space.
+skin_indices=[b.node_index for b in hanim]
+if sorted(skin_indices)!=list(range(skin.num_bones)):
+    raise SystemExit(f"HAnim node_index values are not a contiguous SkinPLG palette: {skin_indices}")
+node_to_bone={b.node_id:b.node_index for b in hanim}
 frame_to_bone={}
-bone_frames=[]
-for i,b in enumerate(hanim):
+bone_frames=[None]*skin.num_bones
+for b in hanim:
     fi=dff.get_hanim_frame_index(b.node_id)
     if fi is None: raise SystemExit(f"No DFF frame for HAnim node {b.node_id}")
-    frame_to_bone[fi]=i
-    bone_frames.append(dff.frames[fi])
-parents=[]
-bind_local=[]
-inverse_bind=[]
-for i,(b,fr) in enumerate(zip(hanim,bone_frames)):
-    parents.append(frame_to_bone.get(fr.parent,-1))
-    bind_local.append(bind_matrix(fr))
+    frame_to_bone[fi]=b.node_index
+    bone_frames[b.node_index]=dff.frames[fi]
+parents=[-1]*skin.num_bones
+bind_local=[None]*skin.num_bones
+inverse_bind=[None]*skin.num_bones
+for b in hanim:
+    i=b.node_index
+    fr=bone_frames[i]
+    parents[i]=frame_to_bone.get(fr.parent,-1)
+    bind_local[i]=bind_matrix(fr)
     if i>=len(skin.inverse_matrices): raise SystemExit("SkinPLG inverse bind matrix array is incomplete")
-    inverse_bind.append(basis(list(skin.inverse_matrices[i])))
+    inverse_bind[i]=basis(list(skin.inverse_matrices[i]))
+if any(x is None for x in bone_frames+bind_local+inverse_bind):
+    raise SystemExit("HAnim palette contains an unmapped bone slot")
 
 meshes=[m for m in dff.to_generic_meshes() if m.positions and m.indices]
 if not meshes: raise SystemExit("DFF export produced no drawable meshes")
 with open(OUT,"wb") as f:
     f.write(b"MSH2")
     f.write(struct.pack("<II",len(hanim),len(meshes)))
-    for i in range(len(hanim)):
-        f.write(struct.pack("<iI",parents[i],hanim[i].node_id))
+    bones_by_index=[None]*len(hanim)
+    for bone in hanim: bones_by_index[bone.node_index]=bone
+    for i,bone in enumerate(bones_by_index):
+        f.write(struct.pack("<iI",parents[i],bone.node_id))
         f.write(struct.pack("<16f",*colmajor(bind_local[i])))
         f.write(struct.pack("<16f",*colmajor(inverse_bind[i])))
     for m in meshes:
