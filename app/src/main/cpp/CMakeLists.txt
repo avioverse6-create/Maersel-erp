@@ -4,4 +4,4 @@ add_library(native_app_glue STATIC ${ANDROID_NDK}/sources/android/native_app_glu
 target_include_directories(native_app_glue PUBLIC ${ANDROID_NDK}/sources/android/native_app_glue)
 add_library(maersel SHARED main.cpp)
 target_compile_features(maersel PRIVATE cxx_std_17)
-target_link_libraries(maersel android log EGL GLESv2 native_app_glue)
+target_link_libraries(maersel android log jnigraphics EGL GLESv2 native_app_glue)
