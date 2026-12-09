@@ -19,7 +19,7 @@ static int screenW=1,screenH=1;
 static EGLDisplay display=EGL_NO_DISPLAY; static EGLSurface surface=EGL_NO_SURFACE; static EGLContext context=EGL_NO_CONTEXT;
 static GLuint program=0,vbo=0; static GLint aPos=-1,uMvp=-1,uColor=-1;
 static AAssetManager* gAssets=nullptr;
-static GLuint textureProgram=0, texWall=0, texGlass=0, texGround=0, texGrass=0;
+static GLuint textureProgram=0, texWall=0, texGlass=0, texGround=0, texGrass=0, texHedge=0, texFlower=0;
 static GLint taPos=-1,taUv=-1,tuMvp=-1,tuSampler=-1;
 static std::vector<float> cubeVerts, sphereVerts;
 
@@ -71,7 +71,7 @@ static bool initTextureRenderer(){
  texWall=loadAssetTexture("textures/sols/airport1_sfse_08_e4b217923b.webp");
  texGlass=loadAssetTexture("textures/sols/airport1_sfse_04_62f1334444.webp");
  texGround=loadAssetTexture("textures/sols/airportgnd_sfse_15_c7eb0321a2.webp");
- texGrass=loadAssetTexture("textures/sols/airportgnd_sfse_08_fc388392ed.webp");
+ texGrass=loadAssetTexture("textures/sols/airportgnd_sfse_08_fc388392ed.webp");\n texHedge=loadAssetTexture("textures/sols/airportdetail_10_9c0ef81301.webp");\n texFlower=loadAssetTexture("textures/sols/bistro_plants_01_3eb6f13729.webp");
  LOGE("SOLS textures loaded wall=%u glass=%u ground=%u grass=%u",texWall,texGlass,texGround,texGrass);
  return true;
 }
