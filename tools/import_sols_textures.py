@@ -91,14 +91,19 @@ def main():
                     if len(image.content) > MAX_BYTES or not image.content:
                         continue
                     digest = hashlib.sha256(image.content).hexdigest()
-                    ext = Path(urlparse(url).path).suffix.lower() or ".webp"
-                    name = f"{txd}_{index:02d}_{digest[:10]}{ext}"
+                    # Convert SOLS WebP to PNG for the native Android C++ decoder.
+                    rgba = Image.open(io.BytesIO(image.content)).convert("RGBA")
+                    encoded = io.BytesIO()
+                    rgba.save(encoded, format="PNG", optimize=True)
+                    png_bytes = encoded.getvalue()
+                    name = f"{txd}_{index:02d}_{digest[:10]}.png"
                     target = OUT / name
-                    target.write_bytes(image.content)
+                    target.write_bytes(png_bytes)
                     records.append({
                         "file": name, "txd": txd, "source_url": url,
                         "source_page": page, "sha256": digest,
-                        "bytes": len(image.content), "format": image.headers.get("Content-Type", "")
+                        "bytes": len(png_bytes), "source_bytes": len(image.content),
+                        "format": "image/png", "source_format": image.headers.get("Content-Type", "")
                     })
                     saved += 1
                 except Exception as exc:
