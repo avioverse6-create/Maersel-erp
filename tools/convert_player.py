@@ -53,7 +53,9 @@ with open(OUT,"wb") as f:
         f.write(struct.pack("<16f",*mat))
         f.write(struct.pack(f"<{vc*3}f",*m.positions))
         f.write(struct.pack(f"<{vc*2}f",*uv))
-        f.write(struct.pack(f"<{ic}I",*m.indices))
+        if vc > 65535 or any(i < 0 or i > 65535 for i in m.indices):
+            raise SystemExit(f"Mesh {m.name!r} exceeds GLES2 16-bit index limits")
+        f.write(struct.pack(f"<{ic}H",*m.indices))
 print(f"Converted {len(meshes)} mesh/material parts to {OUT}")
 print(f"Vertices: {sum(len(m.positions)//3 for m in meshes)}; triangles: {sum(len(m.indices)//3 for m in meshes)}")
 print(f"Exported {len(texture_map)} TXD textures to {TEXDIR}")
