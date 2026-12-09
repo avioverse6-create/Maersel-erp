@@ -13,6 +13,7 @@
 #include <vector>
 #include <algorithm>
 #include <ctime>
+#include <chrono>
 #include "player_asset_validation.h"
 
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,"Maersel",__VA_ARGS__)
@@ -29,15 +30,31 @@ static AAssetManager* gAssets=nullptr;
 static GLuint textureProgram=0, texWall=0, texGlass=0, texGround=0, texGrass=0, texHedge=0, texFlower=0, texDesert=0, texRock=0, texStone=0;
 static GLint taPos=-1,taUv=-1,tuMvp=-1,tuSampler=-1;
 static std::vector<float> cubeVerts, sphereVerts;
+struct PlayerBone {
+ int32_t parent=-1;
+ uint32_t nodeId=0;
+ float bindLocal[16]{};
+ float inverseBind[16]{};
+};
 struct PlayerMesh {
- std::vector<float> positions, uvs;
+ std::vector<float> positions, animatedPositions, uvs, weights;
+ std::vector<uint8_t> boneIndices;
  std::vector<uint16_t> indices;
  float transform[16]{};
  GLuint texture=0;
 };
+struct PlayerAnimation {
+ std::string name;
+ float duration=0;
+ uint32_t frameCount=0;
+ std::vector<float> matrices;
+};
+static std::vector<PlayerBone> playerBones;
 static std::vector<PlayerMesh> playerMeshes;
+static std::vector<PlayerAnimation> playerAnimations;
 static float avatarYaw=0.0f;
-
+static std::string activeAnimation;
+static float playerAnimTime=0.0f;
 
 static void mul(const float*a,const float*b,float*r){for(int c=0;c<4;c++)for(int row=0;row<4;row++){r[c*4+row]=0;for(int k=0;k<4;k++)r[c*4+row]+=a[k*4+row]*b[c*4+k];}}
 static void identity(float*m){for(int i=0;i<16;i++)m[i]=(i%5==0)?1.f:0.f;}
@@ -146,31 +163,111 @@ static bool loadPlayerMeshes(){
  if(!readAssetBytes("models/player/player.meshbin",data)){LOGE("player mesh pack missing");return false;}
  size_t p=0;
  auto take=[&](void* dst,size_t n)->bool{if(p+n>data.size())return false;std::memcpy(dst,data.data()+p,n);p+=n;return true;};
- char magic[4];uint32_t count=0;
- if(!take(magic,4)||std::memcmp(magic,"MSH1",4)!=0||!take(&count,4)||count==0||count>256){LOGE("invalid player mesh pack header");return false;}
- std::vector<PlayerMesh> loaded;loaded.reserve(count);
- for(uint32_t i=0;i<count;i++){
+ char magic[4];uint32_t boneCount=0,meshCount=0;
+ if(!take(magic,4)||std::memcmp(magic,"MSH2",4)!=0||!take(&boneCount,4)||!take(&meshCount,4)||boneCount==0||boneCount>128||meshCount==0||meshCount>256){LOGE("invalid MSH2 player header");return false;}
+ std::vector<PlayerBone> bones(boneCount);
+ for(uint32_t i=0;i<boneCount;i++){
+  if(!take(&bones[i].parent,4)||!take(&bones[i].nodeId,4)||!take(bones[i].bindLocal,64)||!take(bones[i].inverseBind,64)){LOGE("truncated player skeleton");return false;}
+  if(bones[i].parent < -1 || bones[i].parent >= (int32_t)boneCount || bones[i].parent==(int32_t)i)return false;
+ }
+ std::vector<PlayerMesh> loaded;loaded.reserve(meshCount);
+ for(uint32_t i=0;i<meshCount;i++){
   uint16_t nameLen=0,texLen=0;uint32_t vc=0,ic=0;
   if(!take(&nameLen,2)||!take(&texLen,2)||!take(&vc,4)||!take(&ic,4)||vc==0||vc>1000000||ic==0||ic>6000000)return false;
   std::string meshName(nameLen,'\0'),texName(texLen,'\0');
   if(!take(meshName.data(),nameLen)||!take(texName.data(),texLen))return false;
   PlayerMesh m;
-  if(!take(m.transform,sizeof(m.transform)))return false;
-  m.positions.resize((size_t)vc*3);m.uvs.resize((size_t)vc*2);m.indices.resize(ic);
-  if(!take(m.positions.data(),m.positions.size()*sizeof(float))||!take(m.uvs.data(),m.uvs.size()*sizeof(float))||!take(m.indices.data(),m.indices.size()*sizeof(uint16_t)))return false;
+  if(!take(m.transform,64))return false;
+  m.positions.resize((size_t)vc*3);m.animatedPositions.resize((size_t)vc*3);m.uvs.resize((size_t)vc*2);
+  m.indices.resize(ic);m.boneIndices.resize((size_t)vc*4);m.weights.resize((size_t)vc*4);
+  if(!take(m.positions.data(),m.positions.size()*4)||!take(m.uvs.data(),m.uvs.size()*4)||!take(m.indices.data(),m.indices.size()*2)||!take(m.boneIndices.data(),m.boneIndices.size())||!take(m.weights.data(),m.weights.size()*4)){LOGE("truncated player mesh part %u",i);return false;}
+  m.animatedPositions=m.positions;
+  for(size_t k=0;k<m.boneIndices.size();k++)if(m.boneIndices[k]>=boneCount){LOGE("invalid skin bone index %u",m.boneIndices[k]);return false;}
   if(!texName.empty()){
    std::string path="textures/player/"+texName;
    m.texture=loadAssetTexture(path.c_str());
   }
-  if(!m.texture){LOGE("player material texture unavailable: %s",texName.c_str());}
   loaded.push_back(std::move(m));
  }
- playerMeshes.swap(loaded);
- LOGE("Loaded actual DFF player mesh: %zu material parts",playerMeshes.size());
- return !playerMeshes.empty();
+ if(p!=data.size())LOGE("player mesh pack has %zu trailing bytes",data.size()-p);
+ std::vector<unsigned char> animData;
+ if(!readAssetBytes("models/player/player.animbin",animData)){LOGE("player animation pack missing");return false;}
+ size_t ap=0;
+ auto atake=[&](void* dst,size_t n)->bool{if(ap+n>animData.size())return false;std::memcpy(dst,animData.data()+ap,n);ap+=n;return true;};
+ char amag[4];uint32_t animBones=0,clipCount=0;
+ if(!atake(amag,4)||std::memcmp(amag,"ANM1",4)!=0||!atake(&animBones,4)||!atake(&clipCount,4)||animBones!=boneCount||clipCount==0||clipCount>32){LOGE("invalid ANM1 animation header");return false;}
+ std::vector<PlayerAnimation> clips;clips.reserve(clipCount);
+ for(uint32_t i=0;i<clipCount;i++){
+  uint16_t nameLen=0,trackCount=0;PlayerAnimation clip;
+  if(!atake(&nameLen,2)||!atake(&trackCount,2)||!atake(&clip.duration,4)||!atake(&clip.frameCount,4)||nameLen==0||nameLen>128||clip.frameCount<2||clip.frameCount>10000)return false;
+  clip.name.resize(nameLen);if(!atake(clip.name.data(),nameLen))return false;
+  size_t floats=(size_t)clip.frameCount*boneCount*16;
+  if(floats>10000000)return false;
+  clip.matrices.resize(floats);
+  if(!atake(clip.matrices.data(),floats*4)){LOGE("truncated animation %s",clip.name.c_str());return false;}
+  clips.push_back(std::move(clip));
+ }
+ playerBones.swap(bones);playerMeshes.swap(loaded);playerAnimations.swap(clips);
+ LOGE("Loaded skinned DFF player: %zu meshes, %zu vertices, %zu bones, %zu IFP clips",playerMeshes.size(),playerMeshes.empty()?0:playerMeshes[0].positions.size()/3,playerBones.size(),playerAnimations.size());
+ return !playerMeshes.empty()&&!playerAnimations.empty();
+}
+static const PlayerAnimation* findPlayerAnimation(const char* name){
+ for(const auto& a:playerAnimations)if(a.name==name)return &a;
+ return playerAnimations.empty()?nullptr:&playerAnimations[0];
+}
+static void updatePlayerSkin(){
+ if(playerBones.empty()||playerMeshes.empty()||playerAnimations.empty())return;
+ float input=sqrtf(joyX*joyX+joyY*joyY);
+ const char* wanted=input<.08f?"IDLE_stance":(input>.72f?"run_player":"WALK_player");
+ const PlayerAnimation* clip=findPlayerAnimation(wanted);
+ if(!clip)return;
+ if(activeAnimation!=clip->name){activeAnimation=clip->name;playerAnimTime=0;}
+ static auto previous=std::chrono::steady_clock::now();
+ auto now=std::chrono::steady_clock::now();
+ float dt=std::chrono::duration<float>(now-previous).count();previous=now;
+ dt=std::min(dt,.08f);
+ playerAnimTime+=dt;
+ if(clip->duration>0)playerAnimTime=fmodf(playerAnimTime,clip->duration);
+ float frame=clip->duration>0?playerAnimTime/clip->duration*(clip->frameCount-1):0;
+ uint32_t f0=(uint32_t)frame, f1=std::min(f0+1,clip->frameCount-1);
+ float blend=frame-f0;
+ std::vector<float> local((size_t)playerBones.size()*16),global((size_t)playerBones.size()*16),skin((size_t)playerBones.size()*16);
+ for(size_t b=0;b<playerBones.size();b++){
+  size_t base0=((size_t)f0*playerBones.size()+b)*16,base1=((size_t)f1*playerBones.size()+b)*16;
+  for(int k=0;k<16;k++)local[b*16+k]=clip->matrices[base0+k]*(1-blend)+clip->matrices[base1+k]*blend;
+ }
+ std::vector<uint8_t> done(playerBones.size(),0);
+ auto build=[&](auto&& self,size_t b)->void{
+  if(done[b])return;
+  int parent=playerBones[b].parent;
+  if(parent>=0){self(self,(size_t)parent);mul(&global[(size_t)parent*16],&local[b*16],&global[b*16]);}
+  else std::memcpy(&global[b*16],&local[b*16],64);
+  done[b]=1;
+ };
+ for(size_t b=0;b<playerBones.size();b++)build(build,b);
+ for(size_t b=0;b<playerBones.size();b++)mul(&global[b*16],playerBones[b].inverseBind,&skin[b*16]);
+ for(auto& mesh:playerMeshes){
+  size_t vc=mesh.positions.size()/3;
+  for(size_t v=0;v<vc;v++){
+   float x=mesh.positions[v*3],y=mesh.positions[v*3+1],z=mesh.positions[v*3+2];
+   float ox=0,oy=0,oz=0,total=0;
+   for(int j=0;j<4;j++){
+    float w=mesh.weights[v*4+j];if(w<=0)continue;
+    size_t b=mesh.boneIndices[v*4+j];const float*m=&skin[b*16];
+    ox+=(m[0]*x+m[4]*y+m[8]*z+m[12])*w;
+    oy+=(m[1]*x+m[5]*y+m[9]*z+m[13])*w;
+    oz+=(m[2]*x+m[6]*y+m[10]*z+m[14])*w;
+    total+=w;
+   }
+   if(total>0){mesh.animatedPositions[v*3]=ox/total;mesh.animatedPositions[v*3+1]=oy/total;mesh.animatedPositions[v*3+2]=oz/total;}
+   else {mesh.animatedPositions[v*3]=x;mesh.animatedPositions[v*3+1]=y;mesh.animatedPositions[v*3+2]=z;}
+  }
+ }
+ if(input>.08f)avatarYaw=atan2f(joyX,joyY);
 }
 static void drawPlayer(const float*vp){
  if(playerMeshes.empty())return;
+ updatePlayerSkin();
  float t[16],r[16],tmp[16];translate(t,playerX,0.0f,playerZ);identity(r);
  r[0]=cosf(avatarYaw);r[2]=sinf(avatarYaw);r[8]=-sinf(avatarYaw);r[10]=cosf(avatarYaw);
  mul(t,r,tmp);
@@ -181,7 +278,7 @@ static void drawPlayer(const float*vp){
   float modelMat[16],mvp[16];mul(tmp,m.transform,modelMat);mul(vp,modelMat,mvp);
   glUniformMatrix4fv(tuMvp,1,GL_FALSE,mvp);
   if(m.texture){glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,m.texture);glUniform1i(tuSampler,0);}
-  glVertexAttribPointer(taPos,3,GL_FLOAT,GL_FALSE,0,m.positions.data());
+  glVertexAttribPointer(taPos,3,GL_FLOAT,GL_FALSE,0,m.animatedPositions.data());
   glVertexAttribPointer(taUv,2,GL_FLOAT,GL_FALSE,0,m.uvs.data());
   glDrawElements(GL_TRIANGLES,(GLsizei)m.indices.size(),GL_UNSIGNED_SHORT,m.indices.data());
  }
