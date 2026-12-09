@@ -42,8 +42,8 @@ class ImageRefs(HTMLParser):
                 if part.strip():
                     self._add(part.strip().split()[0])
         style = a.get("style", "")
-        for value in re.findall(r"url\((?:['"]?)(.*?)['"]?\)", style):
-            self._add(value)
+        for value in re.findall(r"url\\((.*?)\\)", style):
+            self._add(value.strip().strip("'\""))
     def _add(self, value):
         value = value.strip()
         if value.startswith(("data:", "javascript:", "#")):
