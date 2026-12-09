@@ -22,6 +22,12 @@ jobs:
           echo "ANDROID_SDK_ROOT=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
           echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools" >> "$GITHUB_PATH"
+      - name: Fetch original GTA SA desert textures
+        run: |
+          mkdir -p app/src/main/assets/textures/gta_sa
+          curl -fL --retry 3 "https://files.prineside.com/gtasa_samp_game_texture/png/des_se4.des_dirt1.png" -o app/src/main/assets/textures/gta_sa/des_dirt1.png
+          curl -fL --retry 3 "https://files.prineside.com/gtasa_samp_game_texture/png/des_se4.rocktbrn128.png" -o app/src/main/assets/textures/gta_sa/rocktbrn128.png
+          curl -fL --retry 3 "https://files.prineside.com/gtasa_samp_game_texture/png/des_se4.desertstones256.png" -o app/src/main/assets/textures/gta_sa/desertstones256.png
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: gradle assembleDebug
