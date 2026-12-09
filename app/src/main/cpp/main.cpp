@@ -47,6 +47,47 @@ static void renderScene(){glViewport(0,0,screenW,screenH);glClearColor(.52f,.75f
  box(vp,-9,3.5f,-15.7f,3.2f,2.8f,.2f,.20f,.28f,.31f);box(vp,9,3.5f,-15.7f,3.2f,2.8f,.2f,.20f,.28f,.31f);
  // entrance glass panels and columns
  for(int i=-5;i<=5;i+=2){box(vp,(float)i,2.3f,-15.35f,.12f,2.2f,.18f,.82f,.88f,.82f);box(vp,(float)i,4.7f,-15.25f,.18f,2.7f,.22f,.78f,.71f,.53f);}
+ // Terminal architecture: layered cornices, upper glazing and a deep entrance canopy.
+ box(vp,0,7.05f,-15.45f,12.7f,.22f,.30f,.84f,.78f,.63f);
+ box(vp,0,6.0f,-15.55f,11.8f,.12f,.18f,.18f,.28f,.34f);
+ for(int i=-4;i<=4;i+=2){
+   box(vp,(float)i,6.05f,-15.34f,.78f,1.15f,.08f,.18f,.39f,.48f);
+   box(vp,(float)i,6.05f,-15.24f,.045f,1.15f,.035f,.72f,.76f,.72f);
+ }
+ box(vp,0,4.35f,-14.95f,10.6f,.22f,1.25f,.30f,.24f,.19f);
+ box(vp,0,4.12f,-13.65f,10.9f,.16f,1.35f,.48f,.42f,.31f);
+ // Wide glass entrance doors with transoms and warm metal frames.
+ for(int i=-3;i<=3;i++){
+   box(vp,(float)i*1.05f,2.1f,-15.05f,.43f,1.75f,.07f,.13f,.34f,.42f);
+   box(vp,(float)i*1.05f+.48f,2.1f,-14.99f,.035f,1.78f,.045f,.76f,.67f,.48f);
+ }
+ box(vp,0,3.98f,-15.0f,4.2f,.20f,.10f,.76f,.72f,.61f);
+ // Grand entrance stairs and accessible side ramps.
+ for(int step=0;step<4;step++) box(vp,0,.12f+step*.16f,-12.7f-step*.42f,7.6f,.12f,.22f,.66f,.64f,.57f);
+ box(vp,-6.8f,.25f,-13.5f,1.4f,.22f,2.4f,.58f,.57f,.51f);
+ box(vp,6.8f,.25f,-13.5f,1.4f,.22f,2.4f,.58f,.57f,.51f);
+ // Main canopy: slim roof slab, fascia and repeated structural supports.
+ box(vp,0,4.55f,-11.9f,12.0f,.20f,3.5f,.22f,.24f,.25f);
+ box(vp,0,4.28f,-8.55f,12.0f,.16f,.18f,.79f,.70f,.55f);
+ for(int i=-5;i<=5;i+=2){
+   box(vp,(float)i,2.25f,-9.0f,.12f,2.15f,.12f,.72f,.68f,.57f);
+   ball(vp,(float)i,4.35f,-9.0f,.17f,.17f,.17f,.85f,.79f,.64f);
+ }
+ // Upper roof lanterns and a central clock feature.
+ box(vp,0,8.65f,-22.0f,8.0f,.16f,4.8f,.25f,.27f,.27f);
+ for(int i=-3;i<=3;i+=2) box(vp,(float)i,8.95f,-22.0f,.055f,.32f,4.5f,.42f,.65f,.72f);
+ box(vp,0,5.55f,-15.18f,1.9f,.78f,.12f,.13f,.22f,.25f);
+ ball(vp,0,5.55f,-15.02f,.43f,.43f,.10f,.86f,.83f,.71f);
+ box(vp,0,5.55f,-14.89f,.035f,.30f,.025f,.12f,.14f,.15f);
+ box(vp,.10f,5.63f,-14.89f,.22f,.035f,.025f,.12f,.14f,.15f);
+ // Side terminal wings with continuous window bands and stone piers.
+ for(int side=-1;side<=1;side+=2){
+   float sx=(float)side;
+   box(vp,sx*12.7f,3.1f,-22.5f,1.0f,3.0f,6.0f,.66f,.61f,.51f);
+   box(vp,sx*12.7f,3.2f,-16.35f,.88f,2.15f,.08f,.15f,.34f,.42f);
+   for(int z=-27;z<=-18;z+=3) box(vp,sx*12.15f,3.1f,(float)z,.10f,2.6f,.12f,.79f,.72f,.58f);
+   box(vp,sx*12.7f,5.1f,-22.5f,1.15f,.20f,6.4f,.27f,.23f,.19f);
+ }
  // platform, canopies and benches
  for(int side=-1;side<=1;side+=2){box(vp,side*18,.18f,-22,3.0f,.2f,23,.48f,.47f,.42f);box(vp,side*18,4.1f,-22,3.5f,.18f,22,.31f,.27f,.22f);for(int z=-39;z<=-5;z+=8){box(vp,side*18,2.1f,(float)z,.12f,2.0f,.12f,.78f,.72f,.60f);box(vp,side*18,1.0f,(float)z+2,1.5f,.18f,.42f,.34f,.20f,.10f);}}
  // plaza fountain, basin and central water column
