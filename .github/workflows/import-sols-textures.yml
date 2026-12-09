@@ -36,5 +36,6 @@ jobs:
             echo "No new texture files to commit."
           else
             git commit -m "Import SOLS station and park texture images"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
