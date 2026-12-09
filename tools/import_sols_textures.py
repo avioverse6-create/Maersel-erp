@@ -42,7 +42,7 @@ class ImageRefs(HTMLParser):
                 if part.strip():
                     self._add(part.strip().split()[0])
         style = a.get("style", "")
-        for value in re.findall(r"url\\((?:['\"]?)(.*?)['\"]?\\)", style):
+        for value in re.findall(r"url\((?:['"]?)(.*?)['"]?\)", style):
             self._add(value)
     def _add(self, value):
         value = value.strip()
