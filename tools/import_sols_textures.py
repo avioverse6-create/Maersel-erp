@@ -56,11 +56,19 @@ class ImageRefs(HTMLParser):
         if parsed.netloc not in ("solsroleplay.com", "www.solsroleplay.com"):
             return
         path = parsed.path.lower()
-        if any(path.endswith(ext) for ext in (".webp", ".png", ".jpg", ".jpeg")):
+        # Keep only actual GTA SA texture-catalogue image files.
+        # Exclude SOLS site logos/icons and model-preview thumbnails.
+        if path.startswith("/dev/files/gtasa_samp_game_texture/png/") and any(
+            path.endswith(ext) for ext in (".webp", ".png", ".jpg", ".jpeg")
+        ):
             self.refs.add(absolute)
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    # Remove files from earlier broad scraping runs; only curated texture files remain.
+    for existing in OUT.iterdir():
+        if existing.is_file() and existing.name != "source_manifest.json":
+            existing.unlink()
     records, failures = [], []
     for txd in TXDS:
         page = f"{BASE}/dev/gtasa_samp_game_texture/view/{txd}/"
