@@ -86,7 +86,9 @@ static void texturedQuad(const float* vp,GLuint texture,const float* vertices){
  glEnableVertexAttribArray(taPos);glEnableVertexAttribArray(taUv);
  glVertexAttribPointer(taPos,3,GL_FLOAT,GL_FALSE,5*sizeof(float),vertices);
  glVertexAttribPointer(taUv,2,GL_FLOAT,GL_FALSE,5*sizeof(float),vertices+3);
+ glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
  glDrawArrays(GL_TRIANGLES,0,6);
+ glDisable(GL_BLEND);
  glDisableVertexAttribArray(taPos);glDisableVertexAttribArray(taUv);
  glUseProgram(program);
 }
