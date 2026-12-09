@@ -89,7 +89,8 @@ static void texturedQuad(const float* vp,GLuint texture,const float* vertices){
  glUseProgram(program);
 }
 static void texturedGround(const float* vp,GLuint texture,float x0,float z0,float x1,float z1,float y){
- const float q[]={x0,y,z0,0,0, x1,y,z0,8,0, x1,y,z1,8,8, x0,y,z0,0,0, x1,y,z1,8,8, x0,y,z1,0,8};
+ const float u=(x1-x0)*.35f,v=(z1-z0)*.35f;
+ const float q[]={x0,y,z0,0,0, x1,y,z0,u,0, x1,y,z1,u,v, x0,y,z0,0,0, x1,y,z1,u,v, x0,y,z1,0,v};
  texturedQuad(vp,texture,q);
 }
 static void texturedWall(const float* vp,GLuint texture,float x0,float y0,float x1,float y1,float z){
