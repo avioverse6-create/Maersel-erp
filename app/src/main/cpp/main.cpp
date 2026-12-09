@@ -28,7 +28,7 @@ static GLint taPos=-1,taUv=-1,tuMvp=-1,tuSampler=-1;
 static std::vector<float> cubeVerts, sphereVerts;
 struct PlayerMesh {
  std::vector<float> positions, uvs;
- std::vector<uint32_t> indices;
+ std::vector<uint16_t> indices;
  float transform[16]{};
  GLuint texture=0;
 };
@@ -154,7 +154,7 @@ static bool loadPlayerMeshes(){
   PlayerMesh m;
   if(!take(m.transform,sizeof(m.transform)))return false;
   m.positions.resize((size_t)vc*3);m.uvs.resize((size_t)vc*2);m.indices.resize(ic);
-  if(!take(m.positions.data(),m.positions.size()*sizeof(float))||!take(m.uvs.data(),m.uvs.size()*sizeof(float))||!take(m.indices.data(),m.indices.size()*sizeof(uint32_t)))return false;
+  if(!take(m.positions.data(),m.positions.size()*sizeof(float))||!take(m.uvs.data(),m.uvs.size()*sizeof(float))||!take(m.indices.data(),m.indices.size()*sizeof(uint16_t)))return false;
   if(!texName.empty()){
    std::string path="textures/player/"+texName;
    m.texture=loadAssetTexture(path.c_str());
@@ -180,7 +180,7 @@ static void drawPlayer(const float*vp){
   if(m.texture){glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,m.texture);glUniform1i(tuSampler,0);}
   glVertexAttribPointer(taPos,3,GL_FLOAT,GL_FALSE,0,m.positions.data());
   glVertexAttribPointer(taUv,2,GL_FLOAT,GL_FALSE,0,m.uvs.data());
-  glDrawElements(GL_TRIANGLES,(GLsizei)m.indices.size(),GL_UNSIGNED_INT,m.indices.data());
+  glDrawElements(GL_TRIANGLES,(GLsizei)m.indices.size(),GL_UNSIGNED_SHORT,m.indices.data());
  }
  glDisableVertexAttribArray(taPos);glDisableVertexAttribArray(taUv);
  glUseProgram(program);
