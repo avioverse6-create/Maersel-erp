@@ -26,6 +26,15 @@ static AAssetManager* gAssets=nullptr;
 static GLuint textureProgram=0, texWall=0, texGlass=0, texGround=0, texGrass=0, texHedge=0, texFlower=0, texDesert=0, texRock=0, texStone=0;
 static GLint taPos=-1,taUv=-1,tuMvp=-1,tuSampler=-1;
 static std::vector<float> cubeVerts, sphereVerts;
+struct PlayerMesh {
+ std::vector<float> positions, uvs;
+ std::vector<uint32_t> indices;
+ float transform[16]{};
+ GLuint texture=0;
+};
+static std::vector<PlayerMesh> playerMeshes;
+static float avatarYaw=0.0f;
+
 
 static void mul(const float*a,const float*b,float*r){for(int c=0;c<4;c++)for(int row=0;row<4;row++){r[c*4+row]=0;for(int k=0;k<4;k++)r[c*4+row]+=a[k*4+row]*b[c*4+k];}}
 static void identity(float*m){for(int i=0;i<16;i++)m[i]=(i%5==0)?1.f:0.f;}
@@ -117,6 +126,66 @@ static void drawMesh(const std::vector<float>&verts,const float*vp,float x,float
 static void box(const float*vp,float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){drawMesh(cubeVerts,vp,x,y,z,sx,sy,sz,r,g,b);}
 static void ball(const float*vp,float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){drawMesh(sphereVerts,vp,x,y,z,sx,sy,sz,r,g,b);}
 static void tree(const float*vp,float x,float z,float h){box(vp,x,h*.32f,z,.22f,h*.34f,.22f,.34f,.19f,.10f);ball(vp,x,h*.78f,z,h*.62f,h*.55f,h*.62f,.10f,.38f,.13f);ball(vp,x-.32f,h*.67f,z+.12f,h*.43f,h*.42f,h*.43f,.12f,.44f,.15f);ball(vp,x+.32f,h*.68f,z-.10f,h*.45f,h*.44f,h*.45f,.08f,.32f,.11f);}
+
+static bool readAssetBytes(const char* path,std::vector<unsigned char>& out){
+ if(!gAssets)return false;
+ AAsset* a=AAssetManager_open(gAssets,path,AASSET_MODE_BUFFER);
+ if(!a)return false;
+ off_t n=AAsset_getLength(a);
+ if(n<=0){AAsset_close(a);return false;}
+ out.resize((size_t)n);
+ int got=AAsset_read(a,out.data(),(size_t)n);
+ AAsset_close(a);
+ return got==n;
+}
+static bool loadPlayerMeshes(){
+ std::vector<unsigned char> data;
+ if(!readAssetBytes("models/player/player.meshbin",data)){LOGE("player mesh pack missing");return false;}
+ size_t p=0;
+ auto take=[&](void* dst,size_t n)->bool{if(p+n>data.size())return false;std::memcpy(dst,data.data()+p,n);p+=n;return true;};
+ char magic[4];uint32_t count=0;
+ if(!take(magic,4)||std::memcmp(magic,"MSH1",4)!=0||!take(&count,4)||count==0||count>256){LOGE("invalid player mesh pack header");return false;}
+ std::vector<PlayerMesh> loaded;loaded.reserve(count);
+ for(uint32_t i=0;i<count;i++){
+  uint16_t nameLen=0,texLen=0;uint32_t vc=0,ic=0;
+  if(!take(&nameLen,2)||!take(&texLen,2)||!take(&vc,4)||!take(&ic,4)||vc==0||vc>1000000||ic==0||ic>6000000)return false;
+  std::string meshName(nameLen,'\0'),texName(texLen,'\0');
+  if(!take(meshName.data(),nameLen)||!take(texName.data(),texLen))return false;
+  PlayerMesh m;
+  if(!take(m.transform,sizeof(m.transform)))return false;
+  m.positions.resize((size_t)vc*3);m.uvs.resize((size_t)vc*2);m.indices.resize(ic);
+  if(!take(m.positions.data(),m.positions.size()*sizeof(float))||!take(m.uvs.data(),m.uvs.size()*sizeof(float))||!take(m.indices.data(),m.indices.size()*sizeof(uint32_t)))return false;
+  if(!texName.empty()){
+   std::string path="textures/player/"+texName;
+   m.texture=loadAssetTexture(path.c_str());
+  }
+  if(!m.texture){LOGE("player material texture unavailable: %s",texName.c_str());}
+  loaded.push_back(std::move(m));
+ }
+ playerMeshes.swap(loaded);
+ LOGE("Loaded actual DFF player mesh: %zu material parts",playerMeshes.size());
+ return !playerMeshes.empty();
+}
+static void drawPlayer(const float*vp){
+ if(playerMeshes.empty())return;
+ float t[16],r[16],tmp[16];translate(t,playerX,0.0f,playerZ);identity(r);
+ r[0]=cosf(avatarYaw);r[2]=sinf(avatarYaw);r[8]=-sinf(avatarYaw);r[10]=cosf(avatarYaw);
+ mul(t,r,tmp);
+ glUseProgram(textureProgram);
+ glBindBuffer(GL_ARRAY_BUFFER,0);
+ glEnableVertexAttribArray(taPos);glEnableVertexAttribArray(taUv);
+ for(const PlayerMesh&m:playerMeshes){
+  float modelMat[16],mvp[16];mul(tmp,m.transform,modelMat);mul(vp,modelMat,mvp);
+  glUniformMatrix4fv(tuMvp,1,GL_FALSE,mvp);
+  if(m.texture){glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,m.texture);glUniform1i(tuSampler,0);}
+  glVertexAttribPointer(taPos,3,GL_FLOAT,GL_FALSE,0,m.positions.data());
+  glVertexAttribPointer(taUv,2,GL_FLOAT,GL_FALSE,0,m.uvs.data());
+  glDrawElements(GL_TRIANGLES,(GLsizei)m.indices.size(),GL_UNSIGNED_INT,m.indices.data());
+ }
+ glDisableVertexAttribArray(taPos);glDisableVertexAttribArray(taUv);
+ glUseProgram(program);
+}
+
 static void renderScene(){
  glViewport(0,0,screenW,screenH);glClearColor(.72f,.62f,.46f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);glEnable(GL_DEPTH_TEST);glUseProgram(program);
  float p[16],v[16],vp[16];perspective(p,1.05f,(float)screenW/(float)screenH,.1f,2200.f);V3 eye{playerX+sinf(yaw)*4.2f,2.85f,playerZ+cosf(yaw)*4.2f},target{playerX-sinf(yaw)*.85f,1.45f,playerZ-cosf(yaw)*.85f};lookAt(v,eye,target,{0,1,0});mul(p,v,vp);
@@ -124,8 +193,8 @@ static void renderScene(){
  texturedGround(vp,texDesert,-1100.f,-1100.f,1100.f,1100.f,-.12f);
  desertMountain(vp,-420,-430,220,170,155,0);desertMountain(vp,-180,-510,145,190,115,1);desertMountain(vp,120,-560,260,150,185,2);desertMountain(vp,440,-420,210,220,165,3);desertMountain(vp,610,-80,190,250,135,4);desertMountain(vp,480,280,260,180,205,5);desertMountain(vp,170,520,230,190,145,6);desertMountain(vp,-180,570,280,170,195,7);desertMountain(vp,-510,350,230,220,175,8);desertMountain(vp,-650,20,190,260,125,9);desertMountain(vp,-360,-100,95,85,58,10);desertMountain(vp,-40,-320,125,105,82,11);desertMountain(vp,270,-250,110,95,70,12);desertMountain(vp,350,80,150,110,92,13);desertMountain(vp,-270,260,130,100,75,14);desertMountain(vp,40,330,95,135,66,15);
  ruinedBuilding(vp,-34,-58,5.8f,4.2f,4.8f,0);ruinedBuilding(vp,52,-168,4.6f,3.8f,3.9f,1);
- // Debug avatar remains until the supplied DFF skin and IFP animation pipeline is connected.
- ball(vp,playerX,1.65f,playerZ,.34f,.48f,.25f,.18f,.28f,.62f);ball(vp,playerX,2.35f,playerZ,.23f,.25f,.23f,.72f,.55f,.39f);box(vp,playerX-.18f,.72f,playerZ,.13f,.48f,.14f,.12f,.13f,.16f);box(vp,playerX+.18f,.72f,playerZ,.13f,.48f,.14f,.12f,.13f,.16f);
+ // Render the supplied GTA RenderWare DFF character, not the old primitive placeholder.
+ drawPlayer(vp);
  glDisable(GL_DEPTH_TEST);float o[16];identity(o);
  // SAMP-style circular radar: dark bezel, muted ground, road grid and player marker.
  ball(o,.79f,.72f,0,.151f,.151f,.012f,.018f,.022f,.024f);
@@ -156,6 +225,6 @@ static void renderScene(){
  hudButton(o,.69f,-.48f,.060f,.25f,.48f,.76f,3);
 }
 static void shutdown(){if(display!=EGL_NO_DISPLAY){eglMakeCurrent(display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);if(context!=EGL_NO_CONTEXT)eglDestroyContext(display,context);if(surface!=EGL_NO_SURFACE)eglDestroySurface(display,surface);eglTerminate(display);}display=EGL_NO_DISPLAY;surface=EGL_NO_SURFACE;context=EGL_NO_CONTEXT;}
-static bool initEGL(ANativeWindow*w){display=eglGetDisplay(EGL_DEFAULT_DISPLAY);if(display==EGL_NO_DISPLAY||!eglInitialize(display,0,0))return false;const EGLint cfg[]={EGL_RENDERABLE_TYPE,EGL_OPENGL_ES2_BIT,EGL_SURFACE_TYPE,EGL_WINDOW_BIT,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_DEPTH_SIZE,16,EGL_NONE};EGLConfig c;EGLint n;if(!eglChooseConfig(display,cfg,&c,1,&n)||n==0)return false;const EGLint ca[]={EGL_CONTEXT_CLIENT_VERSION,2,EGL_NONE};context=eglCreateContext(display,c,EGL_NO_CONTEXT,ca);surface=eglCreateWindowSurface(display,c,w,nullptr);if(context==EGL_NO_CONTEXT||surface==EGL_NO_SURFACE)return false;eglMakeCurrent(display,surface,surface,context);eglQuerySurface(display,surface,EGL_WIDTH,&screenW);eglQuerySurface(display,surface,EGL_HEIGHT,&screenH);return initGL();}
+static bool initEGL(ANativeWindow*w){display=eglGetDisplay(EGL_DEFAULT_DISPLAY);if(display==EGL_NO_DISPLAY||!eglInitialize(display,0,0))return false;const EGLint cfg[]={EGL_RENDERABLE_TYPE,EGL_OPENGL_ES2_BIT,EGL_SURFACE_TYPE,EGL_WINDOW_BIT,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_DEPTH_SIZE,16,EGL_NONE};EGLConfig c;EGLint n;if(!eglChooseConfig(display,cfg,&c,1,&n)||n==0)return false;const EGLint ca[]={EGL_CONTEXT_CLIENT_VERSION,2,EGL_NONE};context=eglCreateContext(display,c,EGL_NO_CONTEXT,ca);surface=eglCreateWindowSurface(display,c,w,nullptr);if(context==EGL_NO_CONTEXT||surface==EGL_NO_SURFACE)return false;eglMakeCurrent(display,surface,surface,context);eglQuerySurface(display,surface,EGL_WIDTH,&screenW);eglQuerySurface(display,surface,EGL_HEIGHT,&screenH);if(!initGL())return false;loadPlayerMeshes();return true;}
 static int32_t input(android_app*,AInputEvent*e){if(AInputEvent_getType(e)==AINPUT_EVENT_TYPE_MOTION){int act=AMotionEvent_getAction(e)&AMOTION_EVENT_ACTION_MASK;float x=AMotionEvent_getX(e,0),y=AMotionEvent_getY(e,0);if(act==AMOTION_EVENT_ACTION_DOWN||act==AMOTION_EVENT_ACTION_MOVE){if(x<screenW*.43f&&y>screenH*.45f){touching=true;float dx=(x-screenW*.20f)/(screenW*.18f),dy=(y-screenH*.70f)/(screenH*.18f);joyX=std::max(-1.f,std::min(1.f,dx));joyY=std::max(-1.f,std::min(1.f,dy));}else if(act==AMOTION_EVENT_ACTION_MOVE)yaw+=(x-touchX)*.004f;touchX=x;touchY=y;}else if(act==AMOTION_EVENT_ACTION_UP||act==AMOTION_EVENT_ACTION_CANCEL){touching=false;joyX=joyY=0;}return 1;}return 0;}
 void android_main(android_app*app){gAssets=app->activity->assetManager;maersel_assets::validatePlayerPack(gAssets);app->onInputEvent=input;bool ready=false;while(true){int events;android_poll_source*source;while(ALooper_pollOnce(ready?0:-1,nullptr,&events,(void**)&source)>=0){if(source)source->process(app,source);if(app->destroyRequested){shutdown();return;}if(app->window&&!ready){ready=initEGL(app->window);if(!ready)LOGE("EGL init failed");}if(!app->window&&ready){shutdown();ready=false;}}if(ready){float speed=.11f;playerX+=joyX*speed;playerZ+=joyY*speed;playerX=std::max(-500.f,std::min(500.f,playerX));playerZ=std::max(-500.f,std::min(500.f,playerZ));renderScene();eglSwapBuffers(display,surface);}}}
