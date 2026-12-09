@@ -111,7 +111,7 @@ static void box(const float*vp,float x,float y,float z,float sx,float sy,float s
 static void ball(const float*vp,float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){drawMesh(sphereVerts,vp,x,y,z,sx,sy,sz,r,g,b);}
 static void tree(const float*vp,float x,float z,float h){box(vp,x,h*.32f,z,.22f,h*.34f,.22f,.34f,.19f,.10f);ball(vp,x,h*.78f,z,h*.62f,h*.55f,h*.62f,.10f,.38f,.13f);ball(vp,x-.32f,h*.67f,z+.12f,h*.43f,h*.42f,h*.43f,.12f,.44f,.15f);ball(vp,x+.32f,h*.68f,z-.10f,h*.45f,h*.44f,h*.45f,.08f,.32f,.11f);}
 static void renderScene(){glViewport(0,0,screenW,screenH);glClearColor(.52f,.75f,.91f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);glEnable(GL_DEPTH_TEST);glUseProgram(program);
- float p[16],v[16],vp[16];perspective(p,1.05f,(float)screenW/(float)screenH,.1f,400.f);V3 eye{playerX+sinf(yaw)*13.f,7.8f,playerZ+cosf(yaw)*13.f},target{playerX-sinf(yaw)*3.f,1.2f,playerZ-cosf(yaw)*3.f};lookAt(v,eye,target,{0,1,0});mul(p,v,vp);
+ float p[16],v[16],vp[16];perspective(p,1.05f,(float)screenW/(float)screenH,.1f,400.f);V3 eye{playerX+sinf(yaw)*4.2f,2.85f,playerZ+cosf(yaw)*4.2f},target{playerX-sinf(yaw)*0.85f,1.45f,playerZ-cosf(yaw)*0.85f};lookAt(v,eye,target,{0,1,0});mul(p,v,vp);
  // Large green terrain and distant parkland
  box(vp,0,-.55f,-75,115,.5f,125,.20f,.43f,.17f);
  // roads, paths and paved forecourt
@@ -181,10 +181,8 @@ static void renderScene(){glViewport(0,0,screenW,screenH);glClearColor(.52f,.75f
  // animated rental marker
  float tm=(float)clock()/1000000.f;ball(vp,13,4.8f+0.22f*sinf(tm*2),2, .40f,.40f,.40f,1,.75f,.08f);
  for(int i=0;i<12;i++){float a=tm*1.6f+i*6.2831853f/12;ball(vp,13+cosf(a)*.8f,4.8f+0.22f*sinf(tm*2),2+sinf(a)*.8f,.09f,.09f,.09f,1,.86f,.22f);}
- // extensive park trees in varied clusters, clear the central approach
- for(int row=0;row<10;row++)for(int col=0;col<13;col++){float x=-55+col*9+(row%2)*3;float z=-58+row*12;if(fabsf(x)<24&&z>-43&&z<31)continue;float h=5.5f+(float)((row*7+col*3)%5);tree(vp,x,z,h);}
- // scattered shrubs / flower beds
- for(int i=0;i<36;i++){float x=(float)((i*17)%90)-45;float z=(float)((i*23)%100)-55;if(fabsf(x)<25&&z>-40&&z<28)continue;ball(vp,x,.55f,z,.8f,.55f,.8f,.12f,.34f,.12f);}
+ // Procedural placeholder trees and shrubs removed. The park is kept clear until
+ // real, licensed SOLS-compatible 3D vegetation models are available.
  // temporary third-person player body at the initial spawn point
  ball(vp,playerX,1.65f,playerZ,.34f,.48f,.25f,.18f,.28f,.62f);
  ball(vp,playerX,2.35f,playerZ,.23f,.25f,.23f,.72f,.55f,.39f);
