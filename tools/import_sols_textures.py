@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse, unquote
 import requests
 
-BASE = "https://solsroleplay.com"
+BASE = "https://dev.prineside.com/en"
 OUT = Path("app/src/main/assets/textures/sols")
 TXDS = [
     # Station facade, interior furniture, landscaping and surrounding plaza.
@@ -53,7 +53,7 @@ class ImageRefs(HTMLParser):
         parsed = urlparse(absolute)
         if parsed.scheme not in ("http", "https"):
             return
-        if parsed.netloc not in ("solsroleplay.com", "www.solsroleplay.com"):
+        if parsed.netloc not in ("dev.prineside.com", "files.prineside.com"):
             return
         path = parsed.path.lower()
         # Keep only actual GTA SA texture-catalogue image files.
@@ -71,7 +71,7 @@ def main():
             existing.unlink()
     records, failures = [], []
     for txd in TXDS:
-        page = f"{BASE}/dev/gtasa_samp_game_texture/view/{txd}/"
+        page = f"{BASE}/gtasa_samp_game_texture/view/{txd}/"
         try:
             response = SESSION.get(page, timeout=30)
             response.raise_for_status()
@@ -109,8 +109,8 @@ def main():
             print(f"[error] {txd}: {exc}")
     manifest = {
         "source": "SOLS Roleplay / Prineside DevTools",
-        "source_url": "https://solsroleplay.com/dev/gtasa_samp_game_texture/",
-        "attribution": "Texture catalogue and images by Prineside DevTools / therainycat. SOLS hosts the catalogue with permission. Credit the source when reusing.",
+        "source_url": "https://solsroleplay.com/dev/gtasa_samp_game_texture/ (image files served by the original Prineside files host)",
+        "attribution": "Texture catalogue and images by Prineside DevTools / therainycat; SOLS hosts the catalogue with permission. Original image files are served from files.prineside.com. Credit the source when reusing.",
         "scope": "Station spawn building, interior, furniture, forecourt and greenery; no railway assets.",
         "note": "Downloaded files are catalogue-served texture images, not reconstructed TXD archives. They still need matching UV/material assignments. SOLS custom DFF/TXD server packs are not downloaded by this script.",
         "downloaded_count": len(records),
