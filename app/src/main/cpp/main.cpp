@@ -267,20 +267,20 @@ static void updatePlayerSkin(){
 }
 static void drawPlayer(const float*vp){
  if(playerMeshes.empty())return;
- // Hotfix: keep the original DFF bind-pose vertices until bone mapping is corrected.
- float t[16],r[16],axisFix[16],rot[16],tmp[16];translate(t,playerX,0.0f,playerZ);identity(r);identity(axisFix);
+ // DFF vertices and all skeleton matrices were converted from GTA Z-up to engine Y-up in the asset converter.
+ // Do not apply a second 90-degree axis correction here: it lays the already-converted character on its side.
+ float t[16],r[16],tmp[16];translate(t,playerX,0.0f,playerZ);identity(r);
  r[0]=cosf(avatarYaw);r[2]=sinf(avatarYaw);r[8]=-sinf(avatarYaw);r[10]=cosf(avatarYaw);
- // The supplied DFF body axis is horizontal in the exported bind pose; rotate its local +Z axis onto world +Y.
- axisFix[5]=0.0f;axisFix[6]=-1.0f;axisFix[9]=1.0f;axisFix[10]=0.0f;
- mul(r,axisFix,rot);mul(t,rot,tmp);
+ mul(t,r,tmp);
  glUseProgram(textureProgram);
  glBindBuffer(GL_ARRAY_BUFFER,0);
  glEnableVertexAttribArray(taPos);glEnableVertexAttribArray(taUv);
+ updatePlayerSkin();
  for(const PlayerMesh&m:playerMeshes){
   float modelMat[16],mvp[16];mul(tmp,m.transform,modelMat);mul(vp,modelMat,mvp);
   glUniformMatrix4fv(tuMvp,1,GL_FALSE,mvp);
   if(m.texture){glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,m.texture);glUniform1i(tuSampler,0);}
-  glVertexAttribPointer(taPos,3,GL_FLOAT,GL_FALSE,0,m.positions.data());
+  glVertexAttribPointer(taPos,3,GL_FLOAT,GL_FALSE,0,m.animatedPositions.data());
   glVertexAttribPointer(taUv,2,GL_FLOAT,GL_FALSE,0,m.uvs.data());
   glDrawElements(GL_TRIANGLES,(GLsizei)m.indices.size(),GL_UNSIGNED_SHORT,m.indices.data());
  }
