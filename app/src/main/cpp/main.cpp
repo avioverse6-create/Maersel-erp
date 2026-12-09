@@ -1,10 +1,9 @@
 #include <android_native_app_glue.h>
 #include <android/log.h>
 #include <android/asset_manager.h>
-#include <android/asset_manager_jni.h>
-#define STBI_ONLY_PNG
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
+#include <android/imagedecoder.h>
+#include <android/bitmap.h>
+#include <cstring>
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 #include <cmath>
@@ -36,23 +35,28 @@ static GLuint loadAssetTexture(const char* path){
  if(!gAssets) return 0;
  AAsset* asset=AAssetManager_open(gAssets,path,AASSET_MODE_BUFFER);
  if(!asset) { LOGE("texture missing: %s",path); return 0; }
- const off_t length=AAsset_getLength(asset);
- if(length<=0 || length>8*1024*1024){AAsset_close(asset);return 0;}
- std::vector<unsigned char> encoded((size_t)length);
- const int read=AAsset_read(asset,encoded.data(),(size_t)length);
- AAsset_close(asset);
- if(read!=length){LOGE("texture read failed: %s",path);return 0;}
- int width=0,height=0,channels=0;
- unsigned char* pixels=stbi_load_from_memory(encoded.data(),read,&width,&height,&channels,4);
- if(!pixels){LOGE("texture decode failed: %s",path);return 0;}
+ AImageDecoder* decoder=nullptr;
+ int status=AImageDecoder_createFromAAsset(asset,&decoder);
+ if(status!=ANDROID_IMAGE_DECODER_SUCCESS){LOGE("texture decoder init failed: %s (%d)",path,status);AAsset_close(asset);return 0;}
+ AImageDecoder_setAndroidBitmapFormat(decoder,ANDROID_BITMAP_FORMAT_RGBA_8888);
+ const AImageDecoderHeaderInfo* info=AImageDecoder_getHeaderInfo(decoder);
+ const int width=AImageDecoderHeaderInfo_getWidth(info);
+ const int height=AImageDecoderHeaderInfo_getHeight(info);
+ const size_t stride=AImageDecoder_getMinimumStride(decoder);
+ const size_t size=stride*(size_t)height;
+ std::vector<unsigned char> decoded(size);
+ status=AImageDecoder_decodeImage(decoder,decoded.data(),stride,size);
+ AImageDecoder_delete(decoder);AAsset_close(asset);
+ if(status!=ANDROID_IMAGE_DECODER_SUCCESS || width<=0 || height<=0){LOGE("texture decode failed: %s (%d)",path,status);return 0;}
+ std::vector<unsigned char> packed((size_t)width*(size_t)height*4);
+ for(int y=0;y<height;y++) std::memcpy(packed.data()+(size_t)y*width*4,decoded.data()+(size_t)y*stride,(size_t)width*4);
  GLuint texture=0; glGenTextures(1,&texture); glBindTexture(GL_TEXTURE_2D,texture);
  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_REPEAT);
  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_REPEAT);
  glPixelStorei(GL_UNPACK_ALIGNMENT,1);
- glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
- stbi_image_free(pixels);
+ glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,width,height,0,GL_RGBA,GL_UNSIGNED_BYTE,packed.data());
  return texture;
 }
 static bool initTextureRenderer(){
