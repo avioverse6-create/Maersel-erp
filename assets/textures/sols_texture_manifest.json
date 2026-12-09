@@ -1,0 +1,282 @@
+{
+  "source": {
+    "name": "SOLS Roleplay / Prineside DevTools GTA SA & SA-MP texture catalogue",
+    "catalogue_url": "https://solsroleplay.com/dev/gtasa_samp_game_texture/",
+    "txd_index_url": "https://solsroleplay.com/dev/gtasa_samp_game_texture/view/",
+    "reported_texture_count": 33910,
+    "reported_txd_count": 4239,
+    "image_format": "Lossless WebP (pixel-identical to PNG source)",
+    "credit": "Textures/data extracted and published by Prineside; link back to the catalogue when reusing.",
+    "note": "This manifest is a curated import target list, not the texture binaries. Confirm asset reuse terms for the intended standalone/commercial game before packaging."
+  },
+  "dictionaries": [
+    {
+      "name": "station",
+      "purpose": [
+        "station architecture",
+        "station facade"
+      ]
+    },
+    {
+      "name": "station_sfse",
+      "purpose": [
+        "station architecture",
+        "station details"
+      ]
+    },
+    {
+      "name": "stationsfse_1",
+      "purpose": [
+        "station architecture",
+        "station details"
+      ]
+    },
+    {
+      "name": "trainplatform_sfse",
+      "purpose": [
+        "platforms",
+        "platform canopy"
+      ]
+    },
+    {
+      "name": "traingen_sfse",
+      "purpose": [
+        "railway environment"
+      ]
+    },
+    {
+      "name": "traindocks_sfse",
+      "purpose": [
+        "railway environment"
+      ]
+    },
+    {
+      "name": "traintrack_las",
+      "purpose": [
+        "railway tracks"
+      ]
+    },
+    {
+      "name": "traintrack_las2",
+      "purpose": [
+        "railway tracks"
+      ]
+    },
+    {
+      "name": "traincross",
+      "purpose": [
+        "railway crossings"
+      ]
+    },
+    {
+      "name": "traintrafficsign",
+      "purpose": [
+        "railway signage"
+      ]
+    },
+    {
+      "name": "tramstop",
+      "purpose": [
+        "station props",
+        "transit stop"
+      ]
+    },
+    {
+      "name": "railway_las",
+      "purpose": [
+        "railway ground"
+      ]
+    },
+    {
+      "name": "railbridge_sfse",
+      "purpose": [
+        "railway bridge"
+      ]
+    },
+    {
+      "name": "roads_lawn",
+      "purpose": [
+        "roads",
+        "road markings"
+      ]
+    },
+    {
+      "name": "roads_law",
+      "purpose": [
+        "roads",
+        "road markings"
+      ]
+    },
+    {
+      "name": "roads_sfs",
+      "purpose": [
+        "roads",
+        "road markings"
+      ]
+    },
+    {
+      "name": "roadlan2",
+      "purpose": [
+        "roads",
+        "road markings"
+      ]
+    },
+    {
+      "name": "road",
+      "purpose": [
+        "road surfaces"
+      ]
+    },
+    {
+      "name": "park_sfw",
+      "purpose": [
+        "park environment"
+      ]
+    },
+    {
+      "name": "nicepark_sfe",
+      "purpose": [
+        "park environment"
+      ]
+    },
+    {
+      "name": "plants",
+      "purpose": [
+        "plants",
+        "shrubs"
+      ]
+    },
+    {
+      "name": "plant1",
+      "purpose": [
+        "plants",
+        "shrubs"
+      ]
+    },
+    {
+      "name": "tree1",
+      "purpose": [
+        "trees"
+      ]
+    },
+    {
+      "name": "tree1prc",
+      "purpose": [
+        "trees"
+      ]
+    },
+    {
+      "name": "tree2",
+      "purpose": [
+        "trees"
+      ]
+    },
+    {
+      "name": "tree2prc",
+      "purpose": [
+        "trees"
+      ]
+    },
+    {
+      "name": "tree3",
+      "purpose": [
+        "trees"
+      ]
+    },
+    {
+      "name": "tree3prc",
+      "purpose": [
+        "trees"
+      ]
+    },
+    {
+      "name": "trees2",
+      "purpose": [
+        "trees"
+      ]
+    },
+    {
+      "name": "treeshad",
+      "purpose": [
+        "tree shadows"
+      ]
+    },
+    {
+      "name": "benches",
+      "purpose": [
+        "benches",
+        "park furniture"
+      ]
+    },
+    {
+      "name": "benches_cj",
+      "purpose": [
+        "benches",
+        "park furniture"
+      ]
+    },
+    {
+      "name": "streetlights",
+      "purpose": [
+        "street lamps"
+      ]
+    },
+    {
+      "name": "street_rubishext",
+      "purpose": [
+        "street props"
+      ]
+    },
+    {
+      "name": "bustopm",
+      "purpose": [
+        "bus stop props"
+      ]
+    },
+    {
+      "name": "ticket_sub",
+      "purpose": [
+        "tickets",
+        "station interior props"
+      ]
+    },
+    {
+      "name": "baggage",
+      "purpose": [
+        "luggage",
+        "station props"
+      ]
+    },
+    {
+      "name": "plaza1_lan2",
+      "purpose": [
+        "plaza surfaces"
+      ]
+    },
+    {
+      "name": "plantbox",
+      "purpose": [
+        "planters"
+      ]
+    },
+    {
+      "name": "water",
+      "purpose": [
+        "water material; verify exact TXD name in catalogue"
+      ]
+    },
+    {
+      "name": "gta3",
+      "purpose": [
+        "shared base textures; inspect TXD contents before mapping"
+      ]
+    }
+  ],
+  "import_rules": [
+    "Download only texture files and TXD dictionaries whose reuse terms permit the project's distribution.",
+    "Keep the original TXD name and texture name in the manifest so model/material mapping remains traceable.",
+    "Preserve alpha channels; convert lossless WebP/PNG to Android-supported ETC2 or ASTC at build time where appropriate.",
+    "Generate mipmaps and use texture atlases only where material boundaries and UVs allow.",
+    "Do not replace unrelated material slots by filename guess; validate each texture against its intended model."
+  ]
+}
