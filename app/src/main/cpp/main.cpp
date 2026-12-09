@@ -13,6 +13,9 @@
 
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,"Maersel",__VA_ARGS__)
 struct V3 { float x,y,z; };
+// Forward declarations: scene helpers are used by the HUD and ruin builders before their definitions.
+static void box(const float*vp,float x,float y,float z,float sx,float sy,float sz,float r,float g,float b);
+static void ball(const float*vp,float x,float y,float z,float sx,float sy,float sz,float r,float g,float b);
 static float yaw=0.0f, playerX=0.0f, playerZ=0.0f;
 static bool touching=false; static float touchX=0,touchY=0,joyX=0,joyY=0;
 static int screenW=1,screenH=1;
