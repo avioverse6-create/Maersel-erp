@@ -123,25 +123,25 @@ with open(OUT,"wb") as f:
         f.write(struct.pack(f"<{vc*3}f",*positions))
         f.write(struct.pack(f"<{vc*2}f",*uv))
         f.write(struct.pack(f"<{ic}H",*m.indices))
-        # SkinPLG stores per-vertex indices into its compact used_bone_indices
-        # table. Resolve those entries to the actual HAnim/SkinPLG bone palette.
-        remapped_bone_indices=[]
-        used_palette=skin.used_bone_indices
+        # SkinPLG vertex indices are direct HAnim bone indices. The
+        # used_bone_indices array is only a compact list of which bones occur;
+        # it is NOT an indirection table for the per-vertex indices.
+        used_palette=set(skin.used_bone_indices)
         if not used_palette:
-            raise SystemExit("SkinPLG compact used_bone_indices table is empty")
+            raise SystemExit("SkinPLG used_bone_indices table is empty")
         if any(b < 0 or b >= skin.num_bones for b in used_palette):
-            raise SystemExit(f"SkinPLG used_bone_indices contains an invalid HAnim bone: {used_palette}")
-        if len(set(used_palette)) != len(used_palette):
-            raise SystemExit("SkinPLG used_bone_indices contains duplicate bone entries")
-        for palette_slot in m.bone_indices:
-            if palette_slot < 0 or palette_slot >= len(used_palette):
-                raise SystemExit(f"Mesh {m.name!r} references invalid SkinPLG palette slot {palette_slot} (table has {len(used_palette)} entries)")
-            actual_bone=used_palette[palette_slot]
-            if actual_bone >= skin.num_bones:
-                raise SystemExit(f"Mesh {m.name!r} resolves to invalid bone index {actual_bone}")
-            remapped_bone_indices.append(actual_bone)
-        if any(x<0 or x>255 for x in remapped_bone_indices): raise SystemExit("Bone index outside uint8 range")
-        f.write(struct.pack(f"<{vc*4}B",*remapped_bone_indices))
+            raise SystemExit(f"SkinPLG used_bone_indices contains an invalid HAnim bone: {sorted(used_palette)}")
+        bone_indices=[int(b) for b in m.bone_indices]
+        if any(b < 0 or b >= skin.num_bones for b in bone_indices):
+            raise SystemExit(f"Mesh {m.name!r} contains a vertex bone index outside the HAnim skeleton")
+        for vertex in range(vc):
+            for influence in range(4):
+                weight=m.bone_weights[vertex*4+influence]
+                bone=bone_indices[vertex*4+influence]
+                if weight > 0 and bone not in used_palette:
+                    raise SystemExit(f"Mesh {m.name!r} vertex {vertex} uses bone {bone}, absent from SkinPLG used-bone list")
+        if any(x<0 or x>255 for x in bone_indices): raise SystemExit("Bone index outside uint8 range")
+        f.write(struct.pack(f"<{vc*4}B",*bone_indices))
         # Reject corrupt/empty vertex influences instead of emitting a mesh that
         # can collapse or explode when the runtime applies the skeleton matrices.
         for vertex in range(vc):
