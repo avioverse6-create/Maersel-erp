@@ -167,6 +167,11 @@ static void renderScene(){glViewport(0,0,screenW,screenH);glClearColor(.52f,.75f
  }
  // platform, canopies and benches
  for(int side=-1;side<=1;side+=2){box(vp,side*18,.18f,-22,3.0f,.2f,23,.48f,.47f,.42f);box(vp,side*18,4.1f,-22,3.5f,.18f,22,.31f,.27f,.22f);for(int z=-39;z<=-5;z+=8){box(vp,side*18,2.1f,(float)z,.12f,2.0f,.12f,.78f,.72f,.60f);box(vp,side*18,1.0f,(float)z+2,1.5f,.18f,.42f,.34f,.20f,.10f);}}
+ // SOLS vegetation materials on the plaza planters and flower beds.
+ texturedWall(vp,texHedge,-22.0f,.15f,-14.0f,1.45f,5.2f);
+ texturedWall(vp,texHedge,14.0f,.15f,22.0f,1.45f,5.2f);
+ texturedWall(vp,texFlower,-3.0f,.25f,-1.0f,1.7f,4.2f);
+ texturedWall(vp,texFlower,1.0f,.25f,3.0f,1.7f,4.2f);
  // plaza fountain, basin and central water column
  ball(vp,0,.30f,6,4.0f,.28f,4.0f,.58f,.61f,.60f);ball(vp,0,.55f,6,3.2f,.16f,3.2f,.20f,.62f,.78f);box(vp,0,1.25f,6,.22f,.9f,.22f,.72f,.72f,.68f);ball(vp,0,1.8f,6,.65f,.35f,.65f,.25f,.68f,.82f);
  // lamp posts, benches, planters and bins
