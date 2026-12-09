@@ -1,282 +1,139 @@
 {
   "source": {
-    "name": "SOLS Roleplay / Prineside DevTools GTA SA & SA-MP texture catalogue",
-    "catalogue_url": "https://solsroleplay.com/dev/gtasa_samp_game_texture/",
-    "txd_index_url": "https://solsroleplay.com/dev/gtasa_samp_game_texture/view/",
-    "reported_texture_count": 33910,
-    "reported_txd_count": 4239,
-    "image_format": "Lossless WebP (pixel-identical to PNG source)",
-    "credit": "Textures/data extracted and published by Prineside; link back to the catalogue when reusing.",
-    "note": "This manifest is a curated import target list, not the texture binaries. Confirm asset reuse terms for the intended standalone/commercial game before packaging."
+    "name": "SOLS Roleplay / Prineside DevTools",
+    "catalogue": "https://solsroleplay.com/dev/",
+    "gta_models": "https://solsroleplay.com/dev/gtasa_samp_model_id/categories/",
+    "gta_textures": "https://solsroleplay.com/dev/gtasa_samp_game_texture/",
+    "sols_custom_models": "https://solsroleplay.com/dev/sols_objects/",
+    "reported_catalogue_data": {
+      "gta_sa_samp_models": 11329,
+      "gta_sa_samp_textures": 33910,
+      "txd_dictionaries": 4239,
+      "sols_custom_models": 3884
+    },
+    "attribution": "Prineside DevTools by therainycat; SOLS hosts the catalogue with permission. Credit Prineside when reusing catalogue data.",
+    "warning": "Catalogue access is not a redistribution license. SOLS custom models are documented as server-only IDs delivered by the SOLS server; do not assume their DFF/TXD files may be repackaged in this standalone Android game."
   },
-  "dictionaries": [
+  "project_scope": "PLAYER SPAWN HUB: one attractive station building and its forecourt/park. No railway tracks, trains, rail yards, platforms or rail infrastructure are in scope.",
+  "asset_groups": [
     {
-      "name": "station",
-      "purpose": [
-        "station architecture",
-        "station facade"
+      "group": "station_exterior",
+      "catalogue_category": "Buildings",
+      "url": "https://solsroleplay.com/dev/gtasa_samp_model_id/category/buildings/",
+      "use": [
+        "main station shell",
+        "entrance canopy",
+        "facade modules",
+        "windows",
+        "doors",
+        "columns",
+        "stairs",
+        "roof details"
       ]
     },
     {
-      "name": "station_sfse",
-      "purpose": [
-        "station architecture",
-        "station details"
-      ]
-    },
-    {
-      "name": "stationsfse_1",
-      "purpose": [
-        "station architecture",
-        "station details"
-      ]
-    },
-    {
-      "name": "trainplatform_sfse",
-      "purpose": [
-        "platforms",
-        "platform canopy"
-      ]
-    },
-    {
-      "name": "traingen_sfse",
-      "purpose": [
-        "railway environment"
-      ]
-    },
-    {
-      "name": "traindocks_sfse",
-      "purpose": [
-        "railway environment"
-      ]
-    },
-    {
-      "name": "traintrack_las",
-      "purpose": [
-        "railway tracks"
-      ]
-    },
-    {
-      "name": "traintrack_las2",
-      "purpose": [
-        "railway tracks"
-      ]
-    },
-    {
-      "name": "traincross",
-      "purpose": [
-        "railway crossings"
-      ]
-    },
-    {
-      "name": "traintrafficsign",
-      "purpose": [
-        "railway signage"
-      ]
-    },
-    {
-      "name": "tramstop",
-      "purpose": [
-        "station props",
-        "transit stop"
-      ]
-    },
-    {
-      "name": "railway_las",
-      "purpose": [
-        "railway ground"
-      ]
-    },
-    {
-      "name": "railbridge_sfse",
-      "purpose": [
-        "railway bridge"
-      ]
-    },
-    {
-      "name": "roads_lawn",
-      "purpose": [
-        "roads",
-        "road markings"
-      ]
-    },
-    {
-      "name": "roads_law",
-      "purpose": [
-        "roads",
-        "road markings"
-      ]
-    },
-    {
-      "name": "roads_sfs",
-      "purpose": [
-        "roads",
-        "road markings"
-      ]
-    },
-    {
-      "name": "roadlan2",
-      "purpose": [
-        "roads",
-        "road markings"
-      ]
-    },
-    {
-      "name": "road",
-      "purpose": [
-        "road surfaces"
-      ]
-    },
-    {
-      "name": "park_sfw",
-      "purpose": [
-        "park environment"
-      ]
-    },
-    {
-      "name": "nicepark_sfe",
-      "purpose": [
-        "park environment"
-      ]
-    },
-    {
-      "name": "plants",
-      "purpose": [
-        "plants",
-        "shrubs"
-      ]
-    },
-    {
-      "name": "plant1",
-      "purpose": [
-        "plants",
-        "shrubs"
-      ]
-    },
-    {
-      "name": "tree1",
-      "purpose": [
-        "trees"
-      ]
-    },
-    {
-      "name": "tree1prc",
-      "purpose": [
-        "trees"
-      ]
-    },
-    {
-      "name": "tree2",
-      "purpose": [
-        "trees"
-      ]
-    },
-    {
-      "name": "tree2prc",
-      "purpose": [
-        "trees"
-      ]
-    },
-    {
-      "name": "tree3",
-      "purpose": [
-        "trees"
-      ]
-    },
-    {
-      "name": "tree3prc",
-      "purpose": [
-        "trees"
-      ]
-    },
-    {
-      "name": "trees2",
-      "purpose": [
-        "trees"
-      ]
-    },
-    {
-      "name": "treeshad",
-      "purpose": [
-        "tree shadows"
-      ]
-    },
-    {
-      "name": "benches",
-      "purpose": [
+      "group": "station_interior",
+      "catalogue_category": "Interior objects",
+      "url": "https://solsroleplay.com/dev/gtasa_samp_model_id/category/interior/",
+      "use": [
+        "reception counter",
+        "seats",
+        "tables",
         "benches",
-        "park furniture"
+        "indoor plants",
+        "lamps",
+        "bins",
+        "interior decoration"
       ]
     },
     {
-      "name": "benches_cj",
-      "purpose": [
-        "benches",
-        "park furniture"
+      "group": "furniture_and_props",
+      "catalogue_category": "Furniture / Tables and chairs / Shop items",
+      "url": "https://solsroleplay.com/dev/gtasa_samp_model_id/categories/",
+      "use": [
+        "waiting seats",
+        "ticket desk props",
+        "vending kiosk props",
+        "planters",
+        "signs",
+        "trash bins",
+        "decorative props"
       ]
     },
     {
-      "name": "streetlights",
-      "purpose": [
-        "street lamps"
+      "group": "park_and_greenery",
+      "catalogue_category": "Nature / Trees / Plants",
+      "url": "https://solsroleplay.com/dev/gtasa_samp_model_id/category/nature/",
+      "use": [
+        "varied trees",
+        "bushes",
+        "flowers",
+        "grass",
+        "rocks",
+        "hedges"
       ]
     },
     {
-      "name": "street_rubishext",
-      "purpose": [
-        "street props"
+      "group": "forecourt",
+      "catalogue_category": "Land masses / Street and road items",
+      "url": "https://solsroleplay.com/dev/gtasa_samp_model_id/categories/",
+      "use": [
+        "paving",
+        "concrete",
+        "curbs",
+        "asphalt",
+        "roadside props",
+        "walkway details"
       ]
     },
     {
-      "name": "bustopm",
-      "purpose": [
-        "bus stop props"
+      "group": "lighting",
+      "catalogue_category": "Lights",
+      "url": "https://solsroleplay.com/dev/gtasa_samp_model_id/category/lights/",
+      "use": [
+        "street lamps",
+        "wall lights",
+        "indoor lights"
       ]
     },
     {
-      "name": "ticket_sub",
-      "purpose": [
-        "tickets",
-        "station interior props"
-      ]
-    },
-    {
-      "name": "baggage",
-      "purpose": [
-        "luggage",
-        "station props"
-      ]
-    },
-    {
-      "name": "plaza1_lan2",
-      "purpose": [
-        "plaza surfaces"
-      ]
-    },
-    {
-      "name": "plantbox",
-      "purpose": [
-        "planters"
-      ]
-    },
-    {
-      "name": "water",
-      "purpose": [
-        "water material; verify exact TXD name in catalogue"
-      ]
-    },
-    {
-      "name": "gta3",
-      "purpose": [
-        "shared base textures; inspect TXD contents before mapping"
+      "group": "rental_scooter_kiosk",
+      "catalogue_category": "Stores and shops / Street items",
+      "url": "https://solsroleplay.com/dev/gtasa_samp_model_id/categories/",
+      "use": [
+        "small rental booth",
+        "counter",
+        "signboard",
+        "barriers",
+        "decorative objects"
       ]
     }
   ],
-  "import_rules": [
-    "Download only texture files and TXD dictionaries whose reuse terms permit the project's distribution.",
-    "Keep the original TXD name and texture name in the manifest so model/material mapping remains traceable.",
-    "Preserve alpha channels; convert lossless WebP/PNG to Android-supported ETC2 or ASTC at build time where appropriate.",
-    "Generate mipmaps and use texture atlases only where material boundaries and UVs allow.",
-    "Do not replace unrelated material slots by filename guess; validate each texture against its intended model."
-  ]
+  "custom_sols_models": {
+    "catalogue": "https://solsroleplay.com/dev/sols_objects/",
+    "use_case": "Reference catalogue only for finding suitable custom-made building, interior, street and landscaping assets.",
+    "integration_status": "Not imported. The catalogue says custom IDs exist only on SOLS servers and clients receive the files when joining that server. Obtain explicit permission and actual DFF/TXD files from the respective pack authors before using them here."
+  },
+  "material_texture_workflow": [
+    "For every chosen model, inspect its exact DFF and TXD association in the catalogue.",
+    "Use the TXD page to identify exact texture names; do not guess by dictionary name.",
+    "Map texture images to the matching UV/material slots of the imported model.",
+    "Preserve alpha channels and original texture proportions; generate mipmaps and Android GPU-compressed variants.",
+    "Keep high-detail textures for the station hero assets; use sensible mip levels and texture budgets for distant trees/props."
+  ],
+  "excluded": [
+    "railway tracks",
+    "trains",
+    "rail yards",
+    "railway bridges",
+    "railway signals",
+    "train platforms"
+  ],
+  "current_status": {
+    "manifest": "curated scope and model/texture catalogue pointers committed",
+    "actual_binary_models": "not yet imported",
+    "actual_binary_textures": "not yet imported",
+    "renderer_material_binding": "not yet implemented",
+    "reason": "The available GitHub file-edit integration can commit text manifests but does not itself fetch and bulk-commit the SOLS binary asset packs. Asset reuse permission also needs verification."
+  }
 }
