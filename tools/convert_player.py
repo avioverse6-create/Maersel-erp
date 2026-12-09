@@ -5,7 +5,7 @@ from rwfury import Dff, Txd
 
 ROOT="app/src/main/assets"
 DFF=os.path.join(ROOT,"models/player/wmydrug.dff")
-TXD=os.path.join(ROOT,"models/player/wmydrug.txd")
+TXD=os.path.join(ROOT,"textures/player/wmydrug.txd")
 OUT=os.path.join(ROOT,"models/player/player.meshbin")
 TEXDIR=os.path.join(ROOT,"textures/player")
 
