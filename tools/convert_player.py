@@ -127,6 +127,12 @@ with open(OUT,"wb") as f:
         # table. Resolve those entries to the actual HAnim/SkinPLG bone palette.
         remapped_bone_indices=[]
         used_palette=skin.used_bone_indices
+        if not used_palette:
+            raise SystemExit("SkinPLG compact used_bone_indices table is empty")
+        if any(b < 0 or b >= skin.num_bones for b in used_palette):
+            raise SystemExit(f"SkinPLG used_bone_indices contains an invalid HAnim bone: {used_palette}")
+        if len(set(used_palette)) != len(used_palette):
+            raise SystemExit("SkinPLG used_bone_indices contains duplicate bone entries")
         for palette_slot in m.bone_indices:
             if palette_slot < 0 or palette_slot >= len(used_palette):
                 raise SystemExit(f"Mesh {m.name!r} references invalid SkinPLG palette slot {palette_slot} (table has {len(used_palette)} entries)")
@@ -136,6 +142,14 @@ with open(OUT,"wb") as f:
             remapped_bone_indices.append(actual_bone)
         if any(x<0 or x>255 for x in remapped_bone_indices): raise SystemExit("Bone index outside uint8 range")
         f.write(struct.pack(f"<{vc*4}B",*remapped_bone_indices))
+        # Reject corrupt/empty vertex influences instead of emitting a mesh that
+        # can collapse or explode when the runtime applies the skeleton matrices.
+        for vertex in range(vc):
+            weights=m.bone_weights[vertex*4:vertex*4+4]
+            if any(not math.isfinite(w) or w < 0.0 for w in weights):
+                raise SystemExit(f"Mesh {m.name!r} vertex {vertex} has invalid skin weights: {weights}")
+            if sum(weights) < 0.999 or sum(weights) > 1.001:
+                raise SystemExit(f"Mesh {m.name!r} vertex {vertex} skin weights do not sum to 1: {weights}")
         f.write(struct.pack(f"<{vc*4}f",*m.bone_weights))
 print(f"Player mesh: {len(meshes)} parts, {sum(len(m.positions)//3 for m in meshes)} vertices, {len(hanim)} bones, {len(texture_map)} textures")
 
